@@ -1,143 +1,19 @@
 
-import { useState } from "react";
 import {
   Tag,
-  SlidersHorizontal,
-  ChevronDown,
-  ArrowUpDown,
-  ShoppingCart,
-  Heart,
   Zap,
 } from "lucide-react";
 
-const products = [
-  {
-    id: 1,
-    name: "Wireless Headphones",
-    category: "Electronics",
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
-    oldPrice: 15000,
-    price: 11500,
-    discount: 23,
-  },
-  {
-    id: 2,
-    name: "Smart Watch",
-    category: "Electronics",
-    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
-    oldPrice: 18000,
-    price: 13500,
-    discount: 25,
-  },
-  {
-    id: 3,
-    name: "Running Shoes",
-    category: "Fashion",
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
-    oldPrice: 12000,
-    price: 9000,
-    discount: 25,
-  },
-  {
-    id: 4,
-    name: "Modern Camera",
-    category: "Electronics",
-    image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600",
-    oldPrice: 65000,
-    price: 52000,
-    discount: 20,
-  },
-  {
-    id: 5,
-    name: "Laptop",
-    category: "Computers",
-    image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600",
-    oldPrice: 125000,
-    price: 105000,
-    discount: 16,
-  },
-  {
-    id: 6,
-    name: "Backpack",
-    category: "Fashion",
-    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600",
-    oldPrice: 8000,
-    price: 6000,
-    discount: 25,
-  },
-  {
-    id: 7,
-    name: "Modern Speaker",
-    category: "Electronics",
-    image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=600",
-    oldPrice: 14000,
-    price: 10500,
-    discount: 25,
-  },
-  {
-    id: 8,
-    name: "Gaming Controller",
-    category: "Electronics",
-    image: "https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=600",
-    oldPrice: 11000,
-    price: 8500,
-    discount: 23,
-  },
-];
-
-const categories = [
-  "All Categories",
-  "Electronics",
-  "Computers",
-  "Fashion",
-  "Home & Kitchen",
-];
+import { useSelector } from "react-redux";
+import ProductFilter from "../src/components/ProductFilter";
+import ProductCard from "../src/components/ProductCard";
 
 export default function BestDeals() {
-  const [category, setCategory] = useState("All Categories");
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
-  const [sort, setSort] = useState("default");
-  const [wishlist, setWishlist] = useState([]);
 
-  // Filter Products
-  const filteredProducts = products
-    .filter((product) => {
-      const categoryMatch =
-        category === "All Categories" ||
-        product.category === category;
 
-      const minMatch =
-        minPrice === "" || product.price >= Number(minPrice);
-
-      const maxMatch =
-        maxPrice === "" || product.price <= Number(maxPrice);
-
-      return categoryMatch && minMatch && maxMatch;
-    })
-    .sort((a, b) => {
-      if (sort === "low") return a.price - b.price;
-      if (sort === "high") return b.price - a.price;
-      if (sort === "discount") return b.discount - a.discount;
-      return 0;
-    });
-
-  // Wishlist
-  const toggleWishlist = (id) => {
-    setWishlist((prev) =>
-      prev.includes(id)
-        ? prev.filter((item) => item !== id)
-        : [...prev, id]
-    );
-  };
-
-  // Reset Filters
-  const resetFilters = () => {
-    setCategory("All Categories");
-    setMinPrice("");
-    setMaxPrice("");
-    setSort("default");
-  };
+  const filteredProducts =  useSelector(
+    (state) => state.Product.BestDealsProducts
+  );
 
   return (
     <main className="min-h-screen w-full bg-white">
@@ -153,7 +29,7 @@ export default function BestDeals() {
         <div className="absolute bottom-[-120px] left-[-20%] h-[220px] w-[450px] rotate-[-10deg] rounded-full bg-emerald-500/10 blur-3xl sm:left-[10%] lg:bottom-[-180px] lg:left-[20%] lg:h-[300px] lg:w-[700px]" />
 
         {/* Main Container */}
-        <div className="relative flex min-h-[380px] w-full flex-col items-center justify-center gap-8 px-5 py-12 sm:px-8 md:flex-row md:justify-between md:px-10 md:py-10 lg:px-14">
+        <div className="relative flex min-h-[380px] w-full flex-col items-center justify-center gap-8 px-5 py-12 sm:px-8 md:flex-row md:gap-30 md:px-10 md:py-10">
 
           {/* Left Content */}
           <div className="z-10 w-full text-center md:w-[60%] md:text-left">
@@ -237,171 +113,21 @@ export default function BestDeals() {
 
         </div>
 
-        {/* FILTER BAR */}
-        <div className="mb-8 mx-3 flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:mx-5 lg:mx-10 lg:flex-row lg:items-center lg:justify-between">
-
-          <div className="flex flex-wrap items-center gap-3">
-
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal size={19} className="text-[#00A86B]" />
-              <span className="text-sm font-bold text-gray-800">
-                Filter By:
-              </span>
-            </div>
-
-            {/* Category Filter */}
-            <div className="relative">
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full appearance-none rounded-lg border border-gray-200 bg-white py-2.5 pl-3 pr-9 text-sm text-gray-700 outline-none transition focus:border-[#00A86B] sm:w-48"
-              >
-                {categories.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-
-              <ChevronDown
-                size={15}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
-              />
-            </div>
-
-            {/* Price Filter */}
-            <div className="flex items-center gap-2">
-              <input
-                type="number"
-                min="0"
-                placeholder="Min DA"
-                value={minPrice}
-                onChange={(e) => setMinPrice(e.target.value)}
-                className="w-24 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-[#00A86B]"
-              />
-
-              <span className="text-gray-400">-</span>
-
-              <input
-                type="number"
-                min="0"
-                placeholder="Max DA"
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(e.target.value)}
-                className="w-24 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-[#00A86B]"
-              />
-            </div>
-
-            {/* Reset */}
-            <button
-              onClick={resetFilters}
-              className="text-xs font-semibold text-gray-500 transition hover:text-[#00A86B]"
-            >
-              Reset
-            </button>
-
-          </div>
-
-          {/* Sorting */}
-          <div className="flex items-center gap-2">
-            <ArrowUpDown size={17} className="text-[#00A86B]" />
-
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-[#00A86B] sm:w-52"
-            >
-              <option value="default">Default Sorting</option>
-              <option value="low">Price: Low to High</option>
-              <option value="high">Price: High to Low</option>
-              <option value="discount">Biggest Discount</option>
-            </select>
-          </div>
-
+        {/* Filters */}
+        <div className="px-3 sm:px-5 lg:px-10">
+          <ProductFilter />
         </div>
 
-        {/* PRODUCTS GRID */}
+        {/* PRODUCTS GRID OR EMPTY STATE */}
         {filteredProducts.length > 0 ? (
 
           <div className="grid w-full grid-cols-2 gap-3 px-3 sm:grid-cols-3 sm:px-5 md:grid-cols-4 lg:grid-cols-5 lg:px-10 xl:grid-cols-7 xl:gap-4">
 
             {filteredProducts.map((product) => (
-
-              <div
+              <ProductCard
                 key={product.id}
-                className="group overflow-hidden rounded-xl border border-gray-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg"
-              >
-
-                {/* Product Image */}
-                <div className="relative aspect-square overflow-hidden bg-gray-50">
-
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-
-                  {/* Discount Badge */}
-                  <span className="absolute left-2 top-2 rounded-md bg-[#00A86B] px-2 py-1 text-[10px] font-bold text-white shadow-sm">
-                    -{product.discount}%
-                  </span>
-
-                  {/* Wishlist Button */}
-                  <button
-                    type="button"
-                    onClick={() => toggleWishlist(product.id)}
-                    aria-label="Toggle wishlist"
-                    className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full border border-gray-100 bg-white shadow-sm transition hover:bg-emerald-50"
-                  >
-                    <Heart
-                      size={15}
-                      className={
-                        wishlist.includes(product.id)
-                          ? "fill-red-500 text-red-500"
-                          : "text-gray-500"
-                      }
-                    />
-                  </button>
-
-                </div>
-
-                {/* Product Info */}
-                <div className="p-2.5">
-
-                  <p className="mb-1.5 truncate text-[10px] text-gray-400">
-                    {product.category}
-                  </p>
-
-                  <h3 className="truncate text-xs font-bold text-gray-900">
-                    {product.name}
-                  </h3>
-
-                  {/* Prices */}
-                  <div className="mt-2 flex flex-col gap-1">
-
-                    <span className="text-sm font-extrabold text-[#00A86B]">
-                      {product.price.toLocaleString("en-US")} DA
-                    </span>
-
-                    <span className="text-[10px] text-gray-400 line-through">
-                      {product.oldPrice.toLocaleString("en-US")} DA
-                    </span>
-
-                  </div>
-
-                  {/* Add To Cart */}
-                  <button
-                    type="button"
-                    className="mt-3 flex w-full items-center justify-center gap-1 rounded-lg bg-[#00A86B] py-2 text-[10px] font-bold text-white transition hover:bg-[#008f5b]"
-                  >
-                    <ShoppingCart size={13} />
-                    Add to Cart
-                  </button>
-
-                </div>
-              </div>
-
+                offer={product}
+              />
             ))}
 
           </div>
@@ -411,7 +137,10 @@ export default function BestDeals() {
           /* Empty State */
           <div className="mx-3 rounded-xl border border-gray-200 bg-white py-20 text-center sm:mx-5 lg:mx-10">
 
-            <Tag size={35} className="mx-auto text-gray-300" />
+            <Tag
+              size={38}
+              className="mx-auto text-gray-300"
+            />
 
             <h3 className="mt-4 text-lg font-bold text-gray-900">
               No Deals Found
@@ -420,13 +149,6 @@ export default function BestDeals() {
             <p className="mt-2 text-sm text-gray-500">
               Try changing your filters to find more products.
             </p>
-
-            <button
-              onClick={resetFilters}
-              className="mt-5 rounded-lg bg-[#00A86B] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#008f5b]"
-            >
-              Reset Filters
-            </button>
 
           </div>
 
