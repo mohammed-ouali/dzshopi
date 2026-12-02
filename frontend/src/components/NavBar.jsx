@@ -15,18 +15,8 @@ import {
   Package,
   Heart,
 } from "lucide-react";
+import { useSelector } from "react-redux";
 
-const categories = [
-  "Electronics",
-  "Computers & IT",
-  "Fashion & Clothing",
-  "Home & Kitchen",
-  "Beauty & Personal Care",
-  "Sports & Fitness",
-  "Food & Groceries",
-  "Baby & Kids",
-  "Jewelry & Watches",
-];
 
 export default function Navbar({ cartCount = 0 }) {
   const [search, setSearch] = useState("");
@@ -37,6 +27,9 @@ export default function Navbar({ cartCount = 0 }) {
   const mobileCategoriesRef = useRef(null);
 
   const navigate = useNavigate();
+
+  const categories = useSelector((state)=>state.Category.categorys);
+
 
   // Close categories when clicking outside
   useEffect(() => {
@@ -244,12 +237,12 @@ export default function Navbar({ cartCount = 0 }) {
 
                 {categories.map((category) => (
                   <Link
-                    key={category}
-                    to={`/category/${encodeURIComponent(category)}`}
+                    key={category.id}
+                    to={`/category/${encodeURIComponent(category.name)}`}
                     className="block rounded-lg px-3 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-[#008F5B]"
                     onClick={() => setCategoriesOpen(false)}
                   >
-                    {category}
+                    {category.name}
                   </Link>
                 ))}
 

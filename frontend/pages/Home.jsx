@@ -1,5 +1,4 @@
 
-import CategorySlider from '../src/components/CategorySlider'
 import HeroSection from '../src/components/HroiSection'
 import SpecialOffers from '../src/components/SpecialOffers'
 import NewArrivals from '../src/components/NewArrivals'
@@ -11,7 +10,6 @@ const home = () => {
   return (
     <>
         <HeroSection/>
-      <CategorySlider />
       <SpecialOffers />
       <NewArrivals />
       <ProductsSection />
