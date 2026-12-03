@@ -48,7 +48,7 @@ function ProductFilter() {
             <select
               value={categoryList[0] ? category : "All"}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full appearance-none rounded-lg border border-gray-200 bg-white py-2.5 pl-3 pr-9 text-sm text-gray-700 outline-none transition focus:border-[#00A86B] sm:w-48"
+              className="w-full cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white py-2.5 pl-3 pr-9 text-sm text-gray-700 outline-none transition hover:border-[#00A86B] focus:border-[#00A86B] sm:w-48"
             >
               {categoryList.map((cat) => (
                 <option key={cat.id} value={cat.name}>
@@ -90,7 +90,7 @@ function ProductFilter() {
           {/* RESET */}
           <button
             onClick={resetFilters}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 transition hover:text-[#00A86B]"
+            className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-gray-500 transition hover:text-[#00A86B]"
           >
             <RotateCcw size={13} />
             Reset
@@ -105,7 +105,7 @@ function ProductFilter() {
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-[#00A86B] sm:w-52"
+            className="w-full cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition hover:border-[#00A86B] focus:border-[#00A86B] sm:w-52"
           >
             <option value="default">Default Sorting</option>
             <option value="low">Price: Low to High</option>

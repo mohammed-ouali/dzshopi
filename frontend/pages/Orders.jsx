@@ -191,7 +191,7 @@ export default function Orders() {
 
           <Link
             to="/products"
-            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-[#002d22] px-5 py-3.5 text-xs font-bold text-white transition hover:bg-[#00A86B] sm:self-auto"
+            className="inline-flex cursor-pointer items-center justify-center gap-2 self-start rounded-xl bg-[#002d22] px-5 py-3.5 text-xs font-bold text-white transition hover:bg-[#00A86B] sm:self-auto"
           >
             <ShoppingBag size={16} />
             Continue Shopping
@@ -267,7 +267,7 @@ export default function Orders() {
                 <button
                   key={filter}
                   onClick={() => setActiveFilter(filter)}
-                  className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition ${
+                  className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition ${
                     activeFilter === filter
                       ? "bg-[#002d22] text-white"
                       : "bg-gray-50 text-gray-500 hover:bg-emerald-50 hover:text-[#00A86B]"
@@ -328,7 +328,7 @@ export default function Orders() {
                   setActiveFilter("All");
                   setSearch("");
                 }}
-                className="mt-6 rounded-full bg-[#002d22] px-6 py-3 text-xs font-bold text-white transition hover:bg-[#00A86B]"
+                className="mt-6 cursor-pointer rounded-full bg-[#002d22] px-6 py-3 text-xs font-bold text-white transition hover:bg-[#00A86B]"
               >
                 Clear Filters
               </button>
@@ -385,7 +385,7 @@ export default function Orders() {
                             isExpanded ? null : order.id
                           )
                         }
-                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 text-gray-500 transition hover:border-[#00A86B] hover:text-[#00A86B]"
+                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-gray-200 text-gray-500 transition hover:border-[#00A86B] hover:text-[#00A86B]"
                         aria-label="Toggle order details"
                       >
                         {isExpanded ? (
@@ -435,7 +435,7 @@ export default function Orders() {
                           isExpanded ? null : order.id
                         )
                       }
-                      className="inline-flex items-center gap-2 text-xs font-bold text-[#00A86B] transition hover:text-[#002d22]"
+                      className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-[#00A86B] transition hover:text-[#002d22]"
                     >
                       {isExpanded ? "Hide Details" : "View Details"}
                       <ArrowRight size={15} />
@@ -553,7 +553,7 @@ export default function Orders() {
         <div className="mt-10">
           <Link
             to="/account"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-gray-500 transition hover:text-[#00A86B]"
+            className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-gray-500 transition hover:text-[#00A86B]"
           >
             <ArrowLeft size={17} />
             Back to My Account

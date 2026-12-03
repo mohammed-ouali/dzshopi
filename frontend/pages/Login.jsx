@@ -118,7 +118,7 @@ const Login = ({
             <button
               type="button"
               onClick={onLogout}
-              className="mt-10 flex items-center justify-center gap-3 w-full max-w-xs rounded-full bg-[#69b3ad] py-3 font-semibold hover:bg-[#80c5bf] transition"
+              className="mt-10 flex cursor-pointer items-center justify-center gap-3 w-full max-w-xs rounded-full bg-[#69b3ad] py-3 font-semibold hover:bg-[#80c5bf] transition"
             >
               <LogOut size={19} />
               Logout
@@ -237,7 +237,7 @@ const Login = ({
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-white"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-white/50 transition hover:text-white"
                     >
                       {showPassword ? (
                         <EyeOff size={18} />
@@ -251,7 +251,7 @@ const Login = ({
                 <div className="text-right">
                   <a
                     href="/forgot-password"
-                    className="text-xs text-[#80bcb7] hover:underline"
+                    className="cursor-pointer text-xs text-[#80bcb7] transition hover:text-white hover:underline"
                   >
                     Forgot Password?
                   </a>
@@ -259,7 +259,7 @@ const Login = ({
  
                 <button
                   type="submit"
-                  className="w-full rounded-full bg-[#69b3ad] py-3 font-semibold text-white hover:bg-[#80c5bf] transition flex items-center justify-center gap-2"
+                  className="w-full cursor-pointer rounded-full bg-[#69b3ad] py-3 font-semibold text-white hover:bg-[#80c5bf] transition flex items-center justify-center gap-2"
                 >
                   Login
                   <ArrowRight size={18} />
@@ -370,7 +370,7 @@ const Login = ({
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-white"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-white/50 transition hover:text-white"
                     >
                       {showPassword ? (
                         <EyeOff size={18} />
@@ -415,7 +415,7 @@ const Login = ({
                 {/* REGISTER BUTTON */}
                 <button
                   type="submit"
-                  className="w-full rounded-full bg-[#69b3ad] py-3 font-semibold text-white hover:bg-[#80c5bf] transition flex items-center justify-center gap-2"
+                  className="w-full cursor-pointer rounded-full bg-[#69b3ad] py-3 font-semibold text-white hover:bg-[#80c5bf] transition flex items-center justify-center gap-2"
                 >
                   Create Account
                   <ArrowRight size={18} />
@@ -440,7 +440,7 @@ const Login = ({
                   setPassword("");
                   setConfirmPassword("");
                 }}
-                className="block mx-auto text-[#80bcb7] underline mt-1 hover:text-white transition"
+                className="block mx-auto cursor-pointer text-[#80bcb7] underline mt-1 hover:text-white transition"
               >
                 {isRegister ? "Login Now" : "Register Now"}
               </button>
@@ -452,7 +452,7 @@ const Login = ({
  
               <a
                 href="/terms"
-                className="text-xs text-white/50 hover:text-white underline transition"
+                className="cursor-pointer text-xs text-white/50 hover:text-white underline transition"
               >
                 Terms and Services
               </a>

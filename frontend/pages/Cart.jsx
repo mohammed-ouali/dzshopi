@@ -135,7 +135,7 @@ function Cart() {
 
           <Link
             to="/products"
-            className="flex items-center gap-2 text-sm font-semibold text-[#00A86B] transition hover:text-[#0B2E26]"
+            className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#00A86B] transition hover:text-[#0B2E26]"
           >
             <ArrowLeft size={17} />
             Continue Shopping
@@ -192,7 +192,7 @@ function Cart() {
 
                           <button
                             onClick={() => removeItem(item.id)}
-                            className="flex items-center gap-1 text-xs font-medium text-red-500 transition hover:text-red-700"
+                            className="flex cursor-pointer items-center gap-1 text-xs font-medium text-red-500 transition hover:text-red-700"
                           >
                             <Trash2 size={14} />
                             Remove
@@ -220,7 +220,7 @@ function Cart() {
                       <div className="flex items-center rounded-lg border border-gray-200">
                         <button
                           onClick={() => decreaseQuantity(item.id)}
-                          className="p-2 text-gray-500 transition hover:bg-emerald-50 hover:text-[#00A86B]"
+                          className="cursor-pointer p-2 text-gray-500 transition hover:bg-emerald-50 hover:text-[#00A86B]"
                         >
                           <Minus size={14} />
                         </button>
@@ -231,7 +231,7 @@ function Cart() {
 
                         <button
                           onClick={() => increaseQuantity(item.id)}
-                          className="p-2 text-gray-500 transition hover:bg-emerald-50 hover:text-[#00A86B]"
+                          className="cursor-pointer p-2 text-gray-500 transition hover:bg-emerald-50 hover:text-[#00A86B]"
                         >
                           <Plus size={14} />
                         </button>
@@ -317,7 +317,7 @@ function Cart() {
 
                       <button
                         onClick={applyPromo}
-                        className="rounded-xl bg-emerald-50 px-4 text-sm font-bold text-[#00A86B] transition hover:bg-[#00A86B] hover:text-white"
+                        className="cursor-pointer rounded-xl bg-emerald-50 px-4 text-sm font-bold text-[#00A86B] transition hover:bg-[#00A86B] hover:text-white"
                       >
                         Apply
                       </button>
@@ -388,7 +388,7 @@ function Cart() {
                   {/* Checkout */}
                   <button
                     onClick={() => navigate("/checkout")}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00A86B] py-4 text-sm font-bold text-white shadow-lg shadow-emerald-100 transition hover:bg-[#0B2E26] active:scale-[0.98]"
+                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#00A86B] py-4 text-sm font-bold text-white shadow-lg shadow-emerald-100 transition hover:bg-[#0B2E26] active:scale-[0.98]"
                   >
                     Proceed to Checkout
                     <ArrowRight size={18} />
@@ -400,7 +400,7 @@ function Cart() {
 
                   <Link
                     to="/products"
-                    className="flex items-center justify-center gap-2 text-sm font-semibold text-gray-500 transition hover:text-[#00A86B]"
+                    className="flex cursor-pointer items-center justify-center gap-2 text-sm font-semibold text-gray-500 transition hover:text-[#00A86B]"
                   >
                     <ArrowLeft size={15} />
                     Continue Shopping
@@ -428,7 +428,7 @@ function Cart() {
 
             <Link
               to="/products"
-              className="mx-auto mt-7 inline-flex items-center gap-2 rounded-xl bg-[#00A86B] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[#0B2E26]"
+              className="mx-auto mt-7 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#00A86B] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[#0B2E26]"
             >
               Start Shopping
               <ArrowRight size={18} />

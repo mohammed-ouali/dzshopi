@@ -92,7 +92,7 @@ const SpecialOffers = () => {
               <button
                 onClick={() => changePage(validPage - 1)}
                 disabled={validPage === 1}
-                className="flex h-10 items-center gap-1 rounded-xl border border-gray-200 px-3 text-sm font-semibold text-gray-700 transition hover:border-emerald-600 hover:bg-emerald-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-10 cursor-pointer items-center gap-1 rounded-xl border border-gray-200 px-3 text-sm font-semibold text-gray-700 transition hover:border-emerald-600 hover:bg-emerald-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft size={17} />
                 <span className="hidden sm:inline">Previous</span>
@@ -105,7 +105,7 @@ const SpecialOffers = () => {
                 <button
                   key={page}
                   onClick={() => changePage(page)}
-                  className={`h-10 w-10 rounded-xl text-sm font-bold transition ${
+                  className={`h-10 w-10 cursor-pointer rounded-xl text-sm font-bold transition ${
                     validPage === page
                       ? "bg-[#0B2E26] text-white shadow-md"
                       : "border border-gray-200 text-gray-700 hover:border-emerald-600 hover:text-emerald-600"
@@ -118,7 +118,7 @@ const SpecialOffers = () => {
               <button
                 onClick={() => changePage(validPage + 1)}
                 disabled={validPage === totalPages}
-                className="flex h-10 items-center gap-1 rounded-xl border border-gray-200 px-3 text-sm font-semibold text-gray-700 transition hover:border-emerald-600 hover:bg-emerald-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-10 cursor-pointer items-center gap-1 rounded-xl border border-gray-200 px-3 text-sm font-semibold text-gray-700 transition hover:border-emerald-600 hover:bg-emerald-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <span className="hidden sm:inline">Next</span>
                 <ChevronRight size={17} />

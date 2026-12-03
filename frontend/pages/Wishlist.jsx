@@ -117,7 +117,7 @@ export default function Wishlist() {
           {wishlist.length > 0 && (
             <button
               onClick={clearWishlist}
-              className="inline-flex items-center gap-2 self-start rounded-xl border border-gray-200 bg-white px-4 py-3 text-xs font-bold text-gray-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500 sm:self-auto"
+              className="inline-flex cursor-pointer items-center gap-2 self-start rounded-xl border border-gray-200 bg-white px-4 py-3 text-xs font-bold text-gray-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500 sm:self-auto"
             >
               <Trash2 size={15} />
               Clear Wishlist
@@ -155,7 +155,7 @@ export default function Wishlist() {
 
             <Link
               to="/products"
-              className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#002d22] px-7 py-4 text-sm font-bold text-white transition hover:bg-[#00A86B]"
+              className="mt-8 inline-flex cursor-pointer items-center gap-3 rounded-full bg-[#002d22] px-7 py-4 text-sm font-bold text-white transition hover:bg-[#00A86B]"
             >
               <ShoppingBag size={18} />
               Explore Products
@@ -180,7 +180,7 @@ export default function Wishlist() {
                   {/* PRODUCT IMAGE */}
                   <Link
                     to={`/product/${product.id}`}
-                    className="relative h-48 w-full shrink-0 overflow-hidden rounded-xl bg-gray-50 sm:h-36 sm:w-36"
+                    className="relative h-48 w-full shrink-0 cursor-pointer overflow-hidden rounded-xl bg-gray-50 sm:h-36 sm:w-36"
                   >
                     <img
                       src={product.image}
@@ -204,7 +204,7 @@ export default function Wishlist() {
                       {product.category}
                     </span>
 
-                    <Link to={`/product/${product.id}`}>
+                    <Link to={`/product/${product.id}`} className="cursor-pointer">
                       <h3 className="mt-2 text-lg font-bold text-[#10251D] transition hover:text-[#00A86B]">
                         {product.name}
                       </h3>
@@ -249,7 +249,7 @@ export default function Wishlist() {
                     <button
                       onClick={() => addToCart(product)}
                       disabled={!product.inStock}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#002d22] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#00A86B] disabled:cursor-not-allowed disabled:bg-gray-300 sm:flex-none"
+                      className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#002d22] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#00A86B] disabled:cursor-not-allowed disabled:bg-gray-300 sm:flex-none"
                     >
                       <ShoppingCart size={16} />
                       Add to Cart
@@ -258,7 +258,7 @@ export default function Wishlist() {
                     <button
                       onClick={() => removeFromWishlist(product.id)}
                       aria-label={`Remove ${product.name} from wishlist`}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-400 transition hover:border-red-100 hover:bg-red-50 hover:text-red-500"
+                      className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-200 text-gray-400 transition hover:border-red-100 hover:bg-red-50 hover:text-red-500"
                     >
                       <Trash2 size={17} />
                     </button>
@@ -322,7 +322,7 @@ export default function Wishlist() {
 
               <Link
                 to="/products"
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3.5 text-xs font-bold text-[#10251D] transition hover:border-[#00A86B] hover:text-[#00A86B]"
+                className="mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3.5 text-xs font-bold text-[#10251D] transition hover:border-[#00A86B] hover:text-[#00A86B]"
               >
                 Continue Shopping
                 <ArrowRight size={16} />
@@ -337,7 +337,7 @@ export default function Wishlist() {
         <div className="mt-10">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-gray-500 transition hover:text-[#00A86B]"
+            className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-gray-500 transition hover:text-[#00A86B]"
           >
             <ArrowLeft size={17} />
             Back to Home
