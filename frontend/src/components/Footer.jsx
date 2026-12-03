@@ -59,7 +59,7 @@ const Footer = () => {
             <button
               type="submit"
               aria-label="Subscribe to newsletter"
-              className="rounded-r-xl bg-[#00A86B] px-5 hover:bg-[#008F5B] transition duration-300"
+              className="cursor-pointer rounded-r-xl bg-[#00A86B] px-5 hover:bg-[#008F5B] transition duration-300"
             >
               <ArrowRight size={20} />
             </button>
@@ -76,7 +76,7 @@ const Footer = () => {
           {/* Brand */}
           <div>
 
-            <a href="/" className="inline-flex items-center gap-2 group">
+            <a href="/" className="inline-flex cursor-pointer items-center gap-2 group transition hover:opacity-90">
 
  <img src={logo} alt="DzShopi" className="w-40" />
 
@@ -97,7 +97,7 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
-                className="p-3 rounded-xl bg-white/5 hover:bg-[#00A86B] hover:-translate-y-1 transition duration-300"
+                className="cursor-pointer p-3 rounded-xl bg-white/5 hover:bg-[#00A86B] hover:-translate-y-1 transition duration-300"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -116,7 +116,7 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="p-3 rounded-xl bg-white/5 hover:bg-[#00A86B] hover:-translate-y-1 transition duration-300"
+                className="cursor-pointer p-3 rounded-xl bg-white/5 hover:bg-[#00A86B] hover:-translate-y-1 transition duration-300"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -139,7 +139,7 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="p-3 rounded-xl bg-white/5 hover:bg-[#00A86B] hover:-translate-y-1 transition duration-300"
+                className="cursor-pointer p-3 rounded-xl bg-white/5 hover:bg-[#00A86B] hover:-translate-y-1 transition duration-300"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -158,7 +158,7 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                className="p-3 rounded-xl bg-white/5 hover:bg-[#00A86B] hover:-translate-y-1 transition duration-300"
+                className="cursor-pointer p-3 rounded-xl bg-white/5 hover:bg-[#00A86B] hover:-translate-y-1 transition duration-300"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -184,25 +184,25 @@ const Footer = () => {
             <ul className="space-y-4 text-sm text-gray-400">
 
               <li>
-                <a href="/" className="hover:text-[#00A86B] transition">
+                <a href="/" className="cursor-pointer hover:text-[#00A86B] transition">
                   Home
                 </a>
               </li>
 
               <li>
-                <a href="/products" className="hover:text-[#00A86B] transition">
+                <a href="/products" className="cursor-pointer hover:text-[#00A86B] transition">
                   All Products
                 </a>
               </li>
 
               <li>
-                <a href="/about" className="hover:text-[#00A86B] transition">
+                <a href="/about" className="cursor-pointer hover:text-[#00A86B] transition">
                   About Us
                 </a>
               </li>
 
               <li>
-                <a href="/contact" className="hover:text-[#00A86B] transition">
+                <a href="/contact" className="cursor-pointer hover:text-[#00A86B] transition">
                   Contact Us
                 </a>
               </li>
@@ -225,7 +225,7 @@ const Footer = () => {
                   <li key={category}>
                     <a
                       href={`/products?category=${encodeURIComponent(category)}`}
-                      className="hover:text-[#00A86B] transition duration-300"
+                      className="cursor-pointer hover:text-[#00A86B] transition duration-300"
                     >
                       {category}
                     </a>
@@ -237,7 +237,7 @@ const Footer = () => {
             <button
               type="button"
               onClick={() => setShowAllCategories(!showAllCategories)}
-              className="mt-5 flex items-center gap-2 text-sm font-semibold text-[#00A86B] hover:text-white transition duration-300"
+              className="mt-5 flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#00A86B] hover:text-white transition duration-300"
             >
               {showAllCategories ? "Show Less" : "Show More"}
 
@@ -270,7 +270,7 @@ const Footer = () => {
 
                 <a
                   href="mailto:contact@dzshopi.com"
-                  className="hover:text-[#00A86B] transition break-all"
+                  className="cursor-pointer hover:text-[#00A86B] transition break-all"
                 >
                   contact@dzshopi.com
                 </a>
@@ -300,14 +300,14 @@ const Footer = () => {
 
             <a
               href="/privacy"
-              className="hover:text-white transition"
+              className="cursor-pointer hover:text-white transition"
             >
               Privacy Policy
             </a>
 
             <a
               href="/terms"
-              className="hover:text-white transition"
+              className="cursor-pointer hover:text-white transition"
             >
               Terms & Conditions
             </a>

@@ -91,7 +91,7 @@ export default function Navbar({ cartCount = 0 }) {
         <Link
           to="/"
           aria-label="DzShopi - Home"
-          className="flex shrink-0 items-center gap-2"
+          className="flex shrink-0 cursor-pointer items-center gap-2 transition hover:opacity-90"
         >
           <img src={logo} alt="DzShopi" className="w-40" />
         </Link>
@@ -114,7 +114,7 @@ export default function Navbar({ cartCount = 0 }) {
             <button
               type="submit"
               aria-label="Search"
-              className="m-1 flex items-center justify-center rounded-lg bg-[#00A86B] px-4 text-white transition hover:bg-[#008F5B]"
+              className="m-1 flex cursor-pointer items-center justify-center rounded-lg bg-[#00A86B] px-4 text-white transition hover:bg-[#008F5B]"
             >
               <Search size={19} />
             </button>
@@ -129,7 +129,7 @@ export default function Navbar({ cartCount = 0 }) {
 
   <Link
     to="/account"
-    className="flex items-center gap-2 text-gray-700 transition hover:text-[#00A86B]"
+    className="flex cursor-pointer items-center gap-2 text-gray-700 transition hover:text-[#00A86B]"
   >
     <UserRound size={22} />
 
@@ -147,21 +147,21 @@ export default function Navbar({ cartCount = 0 }) {
 
       <Link
         to="/orders"
-        className="block rounded-lg px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-emerald-50 hover:text-[#00A86B]"
+        className="block cursor-pointer rounded-lg px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-emerald-50 hover:text-[#00A86B]"
       >
         My Orders
       </Link>
 
       <Link
         to="/login"
-        className="block rounded-lg px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-emerald-50 hover:text-[#00A86B]"
+        className="block cursor-pointer rounded-lg px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-emerald-50 hover:text-[#00A86B]"
       >
         Login
       </Link>
 
       <Link
         to="/settings"
-        className="block rounded-lg px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-emerald-50 hover:text-[#00A86B]"
+        className="block cursor-pointer rounded-lg px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-emerald-50 hover:text-[#00A86B]"
       >
         Settings
       </Link>
@@ -174,7 +174,7 @@ export default function Navbar({ cartCount = 0 }) {
           <Link
             to="/wishlist"
             aria-label="Wishlist"
-            className="hidden text-gray-700 hover:text-[#00A86B] sm:block"
+            className="hidden cursor-pointer text-gray-700 transition hover:text-[#00A86B] sm:block"
           >
             <Heart size={22} />
           </Link>
@@ -182,7 +182,7 @@ export default function Navbar({ cartCount = 0 }) {
           <Link
             to="/cart"
             aria-label={`Shopping cart, ${cartCount} items`}
-            className="relative flex items-center gap-2 rounded-xl bg-[#0B2E26] px-3 py-3 text-white transition hover:bg-[#17483B]"
+            className="relative flex cursor-pointer items-center gap-2 rounded-xl bg-[#0B2E26] px-3 py-3 text-white transition hover:bg-[#17483B]"
           >
             <ShoppingCart size={21} />
 
@@ -206,7 +206,7 @@ export default function Navbar({ cartCount = 0 }) {
               setMobileOpen(!mobileOpen);
               setCategoriesOpen(false);
             }}
-            className="rounded-lg p-2 text-[#0B2E26] hover:bg-gray-100 md:hidden"
+            className="cursor-pointer rounded-lg p-2 text-[#0B2E26] transition hover:bg-gray-100 md:hidden"
           >
             {mobileOpen ? <X size={25} /> : <Menu size={25} />}
           </button>
@@ -225,7 +225,7 @@ export default function Navbar({ cartCount = 0 }) {
               type="button"
               onClick={() => setCategoriesOpen(!categoriesOpen)}
               aria-expanded={categoriesOpen}
-              className="flex items-center gap-2 py-4 text-sm font-semibold text-[#0B2E26] hover:text-[#00A86B]"
+              className="flex cursor-pointer items-center gap-2 py-4 text-sm font-semibold text-[#0B2E26] transition hover:text-[#00A86B]"
             >
               <Package size={18} />
               All Categories
@@ -239,7 +239,7 @@ export default function Navbar({ cartCount = 0 }) {
                   <Link
                     key={category.id}
                     to={`/category/${encodeURIComponent(category.name)}`}
-                    className="block rounded-lg px-3 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-[#008F5B]"
+                    className="block cursor-pointer rounded-lg px-3 py-2.5 text-sm text-gray-700 transition hover:bg-emerald-50 hover:text-[#008F5B]"
                     onClick={() => setCategoriesOpen(false)}
                   >
                     {category.name}
@@ -255,7 +255,7 @@ export default function Navbar({ cartCount = 0 }) {
             <Link
               key={link.href}
               to={link.href}
-              className="py-4 text-sm font-medium text-gray-600 transition hover:text-[#00A86B]"
+              className="cursor-pointer py-4 text-sm font-medium text-gray-600 transition hover:text-[#00A86B]"
             >
               {link.label}
             </Link>
@@ -282,7 +282,7 @@ export default function Navbar({ cartCount = 0 }) {
             <button
               type="submit"
               aria-label="Search"
-              className="rounded-xl bg-[#00A86B] px-4 text-white"
+              className="cursor-pointer rounded-xl bg-[#00A86B] px-4 text-white transition hover:bg-[#008F5B]"
             >
               <Search size={20} />
             </button>
@@ -295,7 +295,7 @@ export default function Navbar({ cartCount = 0 }) {
             <Link
               to="/"
               onClick={closeMobileMenu}
-              className="border-b border-gray-100 py-3 text-sm"
+              className="cursor-pointer border-b border-gray-100 py-3 text-sm transition hover:text-[#00A86B]"
             >
               Home
             </Link>
@@ -306,7 +306,7 @@ export default function Navbar({ cartCount = 0 }) {
               <button
                 type="button"
                 onClick={() => setCategoriesOpen(!categoriesOpen)}
-                className="flex w-full items-center justify-between border-b border-gray-100 py-3 text-left text-sm"
+                className="flex w-full cursor-pointer items-center justify-between border-b border-gray-100 py-3 text-left text-sm transition hover:text-[#00A86B]"
               >
                 All Categories
 
@@ -323,7 +323,7 @@ export default function Navbar({ cartCount = 0 }) {
                   <Link
                     key={category}
                     to={`/category/${encodeURIComponent(category)}`}
-                    className="block py-2 pl-4 text-sm text-gray-600"
+                    className="block cursor-pointer py-2 pl-4 text-sm text-gray-600 transition hover:text-[#00A86B]"
                     onClick={closeMobileMenu}
                   >
                     {category}
@@ -338,7 +338,7 @@ export default function Navbar({ cartCount = 0 }) {
                 key={link.href}
                 to={link.href}
                 onClick={closeMobileMenu}
-                className="border-b border-gray-100 py-3 text-sm"
+                className="cursor-pointer border-b border-gray-100 py-3 text-sm transition hover:text-[#00A86B]"
               >
                 {link.label}
               </Link>
@@ -347,7 +347,7 @@ export default function Navbar({ cartCount = 0 }) {
             <Link
               to="/account"
               onClick={closeMobileMenu}
-              className="py-3 text-sm"
+              className="cursor-pointer py-3 text-sm transition hover:text-[#00A86B]"
             >
               My Account
             </Link>
@@ -355,7 +355,7 @@ export default function Navbar({ cartCount = 0 }) {
             <Link
               to="/wishlist"
               onClick={closeMobileMenu}
-              className="py-3 text-sm"
+              className="cursor-pointer py-3 text-sm transition hover:text-[#00A86B]"
             >
               My Wishlist
             </Link>

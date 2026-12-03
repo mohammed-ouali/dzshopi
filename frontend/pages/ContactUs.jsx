@@ -175,7 +175,7 @@ export default function ContactUs() {
 
               <Link
                 to="/"
-                className="inline-flex items-center rounded-xl bg-white px-4 py-3 text-2xl font-black tracking-tight text-[#002d22] shadow-lg"
+                className="inline-flex cursor-pointer items-center rounded-xl bg-white px-4 py-3 text-2xl font-black tracking-tight text-[#002d22] shadow-lg transition hover:bg-emerald-50"
               >
                 DzShopi<span className="text-[#00A86B]">.</span>
               </Link>
@@ -295,7 +295,7 @@ export default function ContactUs() {
 
                 <button
                   onClick={() => setSubmitted(false)}
-                  className="mt-6 rounded-full bg-[#002d22] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#00A86B]"
+                  className="mt-6 cursor-pointer rounded-full bg-[#002d22] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#00A86B]"
                 >
                   Send Another Message
                 </button>
@@ -352,7 +352,7 @@ export default function ContactUs() {
                     value={formData.subject}
                     onChange={handleChange}
                     required
-                    className="w-full rounded-xl border border-gray-200 bg-[#fbfdfc] px-4 py-3.5 text-sm text-gray-600 outline-none transition focus:border-[#00A86B] focus:bg-white focus:ring-4 focus:ring-emerald-50"
+                    className="w-full cursor-pointer rounded-xl border border-gray-200 bg-[#fbfdfc] px-4 py-3.5 text-sm text-gray-600 outline-none transition hover:border-[#00A86B] focus:border-[#00A86B] focus:bg-white focus:ring-4 focus:ring-emerald-50"
                   >
                     <option value="" disabled>
                       Choose a subject
@@ -387,7 +387,7 @@ export default function ContactUs() {
                 {/* SUBMIT */}
                 <button
                   type="submit"
-                  className="group inline-flex w-full items-center justify-center gap-3 rounded-xl bg-[#002d22] px-7 py-4 text-sm font-bold text-white shadow-lg shadow-emerald-950/10 transition duration-300 hover:-translate-y-1 hover:bg-[#00A86B] hover:shadow-emerald-600/20 sm:w-auto"
+                  className="group inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#002d22] px-7 py-4 text-sm font-bold text-white shadow-lg shadow-emerald-950/10 transition duration-300 hover:-translate-y-1 hover:bg-[#00A86B] hover:shadow-emerald-600/20 sm:w-auto"
                 >
                   Send Message
 
@@ -417,7 +417,7 @@ export default function ContactUs() {
                 <a
                   href="#"
                   aria-label="Instagram"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-[#00A86B] hover:text-white"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-[#00A86B] hover:text-white"
                 >
                   <Icon name="instagram" size={18} />
                 </a>
@@ -425,7 +425,7 @@ export default function ContactUs() {
                 <a
                   href="#"
                   aria-label="Facebook"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-[#00A86B] hover:text-white"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-[#00A86B] hover:text-white"
                 >
                   <Icon name="facebook" size={18} />
                 </a>

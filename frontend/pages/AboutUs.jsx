@@ -120,7 +120,7 @@ export default function AboutUs() {
 
             <Link
               to="/products"
-              className="mt-7 inline-flex w-fit items-center gap-3 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#002d22] transition hover:bg-[#50e65e]"
+              className="mt-7 inline-flex w-fit cursor-pointer items-center gap-3 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#002d22] transition hover:bg-[#50e65e]"
             >
               Explore Products
               <ArrowRight size={17} />
@@ -168,7 +168,7 @@ export default function AboutUs() {
 
             <Link
               to="/products"
-              className="mt-6 inline-flex items-center gap-3 rounded-full bg-[#0B2E26] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#00A86B]"
+              className="mt-6 inline-flex cursor-pointer items-center gap-3 rounded-full bg-[#0B2E26] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#00A86B]"
             >
               Start Shopping
               <ArrowRight size={17} />
@@ -198,7 +198,7 @@ export default function AboutUs() {
 
             <Link
               to="/products"
-              className="inline-flex items-center gap-2 text-sm font-bold text-[#00A86B] transition hover:gap-3"
+              className="inline-flex cursor-pointer items-center gap-2 text-sm font-bold text-[#00A86B] transition hover:gap-3"
             >
               View All Products
               <ArrowRight size={17} />
@@ -253,7 +253,7 @@ export default function AboutUs() {
 
                   <Link
                     to={item.link}
-                    className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-xs font-bold text-[#10251D] backdrop-blur-sm transition hover:bg-[#00A86B] hover:text-white"
+                    className="absolute bottom-4 left-4 inline-flex cursor-pointer items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-xs font-bold text-[#10251D] backdrop-blur-sm transition hover:bg-[#00A86B] hover:text-white"
                   >
                     Explore
                     <ArrowRight size={13} />
@@ -339,7 +339,7 @@ export default function AboutUs() {
 
           <Link
             to="/products"
-            className="inline-flex shrink-0 items-center gap-3 rounded-full bg-[#00A86B] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[#008F5B]"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-3 rounded-full bg-[#00A86B] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[#008F5B]"
           >
             Shop Now
             <ArrowRight size={18} />

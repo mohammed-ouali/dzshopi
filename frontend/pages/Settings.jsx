@@ -130,7 +130,7 @@ function Settings() {
               <div className="relative flex h-24 w-24 items-center justify-center rounded-2xl border-4 border-white bg-emerald-50 text-[#00A86B] shadow-sm">
                 <UserRound size={42} />
 
-                <button className="absolute -bottom-2 -right-2 rounded-full bg-[#00A86B] p-2 text-white shadow-md hover:bg-[#0B2E26]">
+                <button className="absolute -bottom-2 -right-2 cursor-pointer rounded-full bg-[#00A86B] p-2 text-white shadow-md transition hover:bg-[#0B2E26]">
                   <Camera size={15} />
                 </button>
               </div>
@@ -147,7 +147,7 @@ function Settings() {
 
             <button
               onClick={() => navigate("/profile")}
-              className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-[#0B2E26] transition hover:border-[#00A86B] hover:text-[#00A86B]"
+              className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-[#0B2E26] transition hover:border-[#00A86B] hover:text-[#00A86B]"
             >
               <Pencil size={16} />
               Edit Profile
@@ -200,7 +200,7 @@ function Settings() {
                           value={language}
                           onChange={(e) => setLanguage(e.target.value)}
                           onClick={(e) => e.stopPropagation()}
-                          className="max-w-28 rounded-lg border border-gray-200 bg-gray-50 px-2 py-2 text-sm outline-none focus:border-[#00A86B]"
+                          className="max-w-28 cursor-pointer rounded-lg border border-gray-200 bg-gray-50 px-2 py-2 text-sm outline-none transition hover:border-[#00A86B] focus:border-[#00A86B]"
                         >
                           <option>English</option>
                           <option>Français</option>
@@ -211,7 +211,7 @@ function Settings() {
                       {item.type === "notifications" && (
                         <button
                           onClick={() => setNotifications(!notifications)}
-                          className={`relative h-6 w-11 rounded-full transition ${
+                          className={`relative h-6 w-11 cursor-pointer rounded-full transition hover:opacity-90 ${
                             notifications
                               ? "bg-[#00A86B]"
                               : "bg-gray-300"
@@ -228,7 +228,7 @@ function Settings() {
                       {item.type === "theme" && (
                         <button
                           onClick={() => setDarkMode(!darkMode)}
-                          className={`relative h-6 w-11 rounded-full transition ${
+                          className={`relative h-6 w-11 cursor-pointer rounded-full transition hover:opacity-90 ${
                             darkMode ? "bg-[#00A86B]" : "bg-gray-300"
                           }`}
                         >
@@ -258,7 +258,7 @@ function Settings() {
         <div className="mt-8 overflow-hidden rounded-2xl border border-red-100 bg-white shadow-sm">
           <button
             onClick={() => setShowLogout(true)}
-            className="flex w-full items-center gap-4 px-6 py-5 text-left transition hover:bg-red-50"
+            className="flex w-full cursor-pointer items-center gap-4 px-6 py-5 text-left transition hover:bg-red-50"
           >
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-500">
               <LogOut size={21} />
@@ -303,14 +303,14 @@ function Settings() {
             <div className="mt-7 flex gap-3">
               <button
                 onClick={() => setShowLogout(false)}
-                className="flex-1 rounded-xl border border-gray-200 py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
+                className="flex-1 cursor-pointer rounded-xl border border-gray-200 py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
               >
                 Cancel
               </button>
 
               <button
                 onClick={handleLogout}
-                className="flex-1 rounded-xl bg-red-500 py-3 text-sm font-semibold text-white transition hover:bg-red-600"
+                className="flex-1 cursor-pointer rounded-xl bg-red-500 py-3 text-sm font-semibold text-white transition hover:bg-red-600"
               >
                 Yes, Log Out
               </button>
