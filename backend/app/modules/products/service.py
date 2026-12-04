@@ -31,27 +31,27 @@ logger = logging.getLogger(__name__)
 class ProductService:
     def __init__(
         self,
-        product_repo: ProductRepository,
-        variant_repo: ProductVariantRepository,
-        image_repo: ProductImageRepository,
-        category_repo: CategoryRepository,
+        product_repository: ProductRepository,
+        variant_repository: ProductVariantRepository,
+        image_repository: ProductImageRepository,
+        category_repository: CategoryRepository,
         storage: ImageKitStorage | None = None,
     ) -> None:
-        self.product_repo = product_repo
-        self.variant_repo = variant_repo
-        self.image_repo = image_repo
-        self.category_repo = category_repo
+        self.product_repository = product_repository
+        self.variant_repository = variant_repository
+        self.image_repository = image_repository
+        self.category_repository = category_repository
         self.storage = storage or default_storage
 
     async def _ensure_active_category(self, category_id: int) -> None:
-        category = await self.category_repo.get_by_id(category_id)
+        category = await self.category_repository.get_by_id(category_id)
         if category is None or not category.is_active:
             raise CategoryNotFound()
 
     # Products
 
     async def get_product(self, product_id: int) -> Product:
-        product = await self.product_repo.get_by_id(
+        product = await self.product_repository.get_by_id(
             product_id,
             load_relations=True,
         )
@@ -59,7 +59,7 @@ class ProductService:
             raise ProductNotFound()
         return product
 
-    async def list_products(
+    async def get_all_products(
         self,
         page: int = 1,
         limit: int = 10,
@@ -69,7 +69,7 @@ class ProductService:
         order: str | None = None,
         is_active: bool | None = True,
     ) -> tuple[list[Product], int]:
-        return await self.product_repo.get_list(
+        return await self.product_repository.get_all(
             page=page,
             limit=limit,
             q=q,
@@ -87,8 +87,8 @@ class ProductService:
             description=data.description,
             is_active=data.is_active,
         )
-        created = await self.product_repo.create(product)
-        await self.product_repo.session.commit()
+        created = await self.product_repository.create(product)
+        await self.product_repository.session.commit()
         return created
 
     async def update_product(
@@ -108,14 +108,14 @@ class ProductService:
         for field, value in update_data.items():
             setattr(product, field, value)
 
-        updated = await self.product_repo.update(product)
-        await self.product_repo.session.commit()
+        updated = await self.product_repository.update(product)
+        await self.product_repository.session.commit()
         return updated
 
     async def delete_product(self, product_id: int) -> None:
         product = await self.get_product(product_id)
-        await self.product_repo.soft_delete(product)
-        await self.product_repo.session.commit()
+        await self.product_repository.soft_delete(product)
+        await self.product_repository.session.commit()
 
     # Variants
 
@@ -126,7 +126,7 @@ class ProductService:
         limit: int = 10,
     ) -> tuple[list[ProductVariant], int]:
         await self.get_product(product_id)
-        return await self.variant_repo.get_list(
+        return await self.variant_repository.get_list(
             product_id=product_id,
             page=page,
             limit=limit,
@@ -138,7 +138,7 @@ class ProductService:
         variant_id: int,
     ) -> ProductVariant:
         await self.get_product(product_id)
-        variant = await self.variant_repo.get_by_id(variant_id, product_id)
+        variant = await self.variant_repository.get_by_id(variant_id, product_id)
         if variant is None or not variant.is_active:
             raise ProductVariantNotFound()
         return variant
@@ -149,7 +149,7 @@ class ProductService:
         data: ProductVariantCreate,
     ) -> ProductVariant:
         await self.get_product(product_id)
-        existing = await self.variant_repo.get_by_sku(data.sku)
+        existing = await self.variant_repository.get_by_sku(data.sku)
         if existing is not None:
             raise ProductVariantSKUAlreadyExists()
 
@@ -161,8 +161,8 @@ class ProductService:
             attributes=data.attributes,
             is_active=data.is_active,
         )
-        created = await self.variant_repo.create(variant)
-        await self.variant_repo.session.commit()
+        created = await self.variant_repository.create(variant)
+        await self.variant_repository.session.commit()
         return created
 
     async def update_variant(
@@ -175,27 +175,27 @@ class ProductService:
         update_data = data.model_dump(exclude_unset=True)
 
         if "sku" in update_data and update_data["sku"] != variant.sku:
-            existing = await self.variant_repo.get_by_sku(update_data["sku"])
+            existing = await self.variant_repository.get_by_sku(update_data["sku"])
             if existing is not None:
                 raise ProductVariantSKUAlreadyExists()
 
         for field, value in update_data.items():
             setattr(variant, field, value)
 
-        updated = await self.variant_repo.update(variant)
-        await self.variant_repo.session.commit()
+        updated = await self.variant_repository.update(variant)
+        await self.variant_repository.session.commit()
         return updated
 
     async def delete_variant(self, product_id: int, variant_id: int) -> None:
         variant = await self.get_variant(product_id, variant_id)
-        await self.variant_repo.soft_delete(variant)
-        await self.variant_repo.session.commit()
+        await self.variant_repository.soft_delete(variant)
+        await self.variant_repository.session.commit()
 
     # Images
 
     async def list_images(self, product_id: int) -> list[ProductImage]:
         await self.get_product(product_id)
-        return await self.image_repo.get_list(product_id)
+        return await self.image_repository.get_list(product_id)
 
     async def upload_image(
         self,
@@ -224,12 +224,12 @@ class ProductService:
                 alt_text=alt_text,
                 position=position,
             )
-            created = await self.image_repo.create(image)
-            await self.image_repo.session.commit()
+            created = await self.image_repository.create(image)
+            await self.image_repository.session.commit()
             return created
         except Exception:
             # 3. DB rolls back, and we explicitly clean up the external service
-            await self.image_repo.session.rollback()
+            await self.image_repository.session.rollback()
             try:
                 await self.storage.delete(file_id)  # Compensating action
             except Exception as cleanup_exc:
@@ -253,8 +253,8 @@ class ProductService:
             alt_text=data.alt_text,
             position=data.position,
         )
-        created = await self.image_repo.create(image)
-        await self.image_repo.session.commit()
+        created = await self.image_repository.create(image)
+        await self.image_repository.session.commit()
         return created
 
     async def update_image(
@@ -264,7 +264,7 @@ class ProductService:
         data: ProductImageUpdate,
     ) -> ProductImage:
         await self.get_product(product_id)
-        image = await self.image_repo.get_by_id(image_id, product_id)
+        image = await self.image_repository.get_by_id(image_id, product_id)
         if image is None:
             raise ProductImageNotFound()
 
@@ -272,20 +272,20 @@ class ProductService:
         for field, value in update_data.items():
             setattr(image, field, value)
 
-        updated = await self.image_repo.update(image)
-        await self.image_repo.session.commit()
+        updated = await self.image_repository.update(image)
+        await self.image_repository.session.commit()
         return updated
 
     async def delete_image(self, product_id: int, image_id: int) -> None:
         await self.get_product(product_id)
-        image = await self.image_repo.get_by_id(image_id, product_id)
+        image = await self.image_repository.get_by_id(image_id, product_id)
         if image is None:
             raise ProductImageNotFound()
 
         file_id = image.imagekit_file_id
 
-        await self.image_repo.delete(image)
-        await self.image_repo.session.commit()
+        await self.image_repository.delete(image)
+        await self.image_repository.session.commit()
 
         if file_id and self.storage:
             try:
