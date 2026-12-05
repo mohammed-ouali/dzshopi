@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     imagekit_public_key: str
     imagekit_private_key: str
     imagekit_url_endpoint: str
+    secret_key: str
+    algorithm: str
+    access_token_expire_minutes: int
+    refresh_token_expire_days: int
 
     model_config = SettingsConfigDict(
         env_file=(BASE_DIR / ".env", ".env"),

@@ -17,3 +17,15 @@ class StorageError(DomainException):
     status_code = status.HTTP_502_BAD_GATEWAY
     title = "Storage Service Error"
     default_message = "An error occurred while communicating with the storage provider."
+
+
+class TokenExpiredException(DomainException):
+    status_code = status.HTTP_401_UNAUTHORIZED
+    title = "Token Expired"
+    default_message = "Token has expired."
+
+
+class InvalidTokenException(DomainException):
+    status_code = status.HTTP_401_UNAUTHORIZED
+    title = "Invalid Token"
+    default_message = "Invalid token."

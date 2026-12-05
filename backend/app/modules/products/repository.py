@@ -24,7 +24,7 @@ class ProductRepository:
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 
-    async def get_list(
+    async def get_all(
         self,
         page: int = 1,
         limit: int = 10,

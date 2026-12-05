@@ -194,23 +194,24 @@ Replace all mock endpoints with real service calls. Keep existing endpoint signa
 
 ### Tasks
 
-#### 4.1 — `core/security.py`
-- `hash_password(plain) -> str` — `pwdlib` with Argon2
-- `verify_password(plain, hashed) -> bool`
-- `create_access_token(data, expires_minutes) -> str` — PyJWT, HS256
-- `create_refresh_token(data, expires_days) -> str`
-- `decode_token(token) -> dict` — raises on expiry/invalid
+#### 4.1 — `core/security.py` & `core/config.py`
+- `get_password_hash(password) -> str` — `pwdlib` with `Argon2Hasher`
+- `verify_password(plain_password, hashed_password) -> bool`
+- `create_access_token(subject, expire_delta) -> str` — PyJWT
+- `create_refresh_token(subject, expire_delta) -> str`
+- `decode_token(token, expected_type="access") -> dict` — raises `TokenExpiredException` / `InvalidTokenException` on expiry/invalid/wrong type
 
-Add to `config.py`: `secret_key`, `access_token_expire_minutes = 30`, `refresh_token_expire_days = 7`
+Add to `config.py` (read from `.env`): `secret_key`, `algorithm`, `access_token_expire_minutes`, `refresh_token_expire_days`
 
-#### 4.2 — `users/schemas.py`
+#### 4.2 — Exceptions (`core/exceptions.py`, `users/exceptions.py`, `auth/exceptions.py`)
+- `core/exceptions.py`: `TokenExpiredException` (401), `InvalidTokenException` (401)
+- `users/exceptions.py`: `UserNotFound` (404), `EmailAlreadyExists` (409)
+- `auth/exceptions.py`: `InvalidCredentials` (401), `InvalidToken` (401)
+
+#### 4.3 — `users/schemas.py`
 - `UserCreate` — email, password, first_name, last_name
 - `UserUpdate` — partial (first_name, last_name, email)
 - `UserResponse` — id, email, first_name, last_name, is_active, created_at, updated_at (no password_hash)
-
-#### 4.3 — `users/exceptions.py`
-- `UserNotFound` (404)
-- `EmailAlreadyExists` (409)
 
 #### 4.4 — `users/repository.py`
 - `get_by_id(user_id)`, `get_by_email(email)`, `create(user)`, `update(user)`, `soft_delete(user)`
@@ -227,20 +228,16 @@ Add to `config.py`: `secret_key`, `access_token_expire_minutes = 30`, `refresh_t
 - `TokenResponse` — access_token, refresh_token, token_type
 - `RefreshRequest` — refresh_token
 
-#### 4.7 — `auth/exceptions.py`
-- `InvalidCredentials` (401)
-- `InvalidToken` (401)
-
-#### 4.8 — `auth/dependencies.py`
+#### 4.7 — `auth/dependencies.py`
 - `get_current_user(token, db) -> User` — extracts user_id from JWT, fetches user, raises 401 if invalid/inactive
 - `get_optional_user(...) -> User | None` — returns `None` if no token (for guest endpoints)
 
-#### 4.9 — `auth/service.py`
+#### 4.8 — `auth/service.py`
 - `register(data)` → delegates to `UserService.create_user()`
 - `login(email, password)` → fetch user, verify password, generate tokens
 - `refresh(refresh_token)` → decode, generate new access token
 
-#### 4.10 — `auth/router.py`
+#### 4.9 — `auth/router.py`
 
 | Method | Path | Status Codes |
 |---|---|---|
@@ -248,7 +245,7 @@ Add to `config.py`: `secret_key`, `access_token_expire_minutes = 30`, `refresh_t
 | `POST` | `/auth/login` | 200, 401 |
 | `POST` | `/auth/refresh` | 200, 401 |
 
-#### 4.11 — `users/router.py`
+#### 4.10 — `users/router.py`
 
 | Method | Path | Auth | Status Codes |
 |---|---|---|---|
@@ -256,9 +253,9 @@ Add to `config.py`: `secret_key`, `access_token_expire_minutes = 30`, `refresh_t
 | `PATCH` | `/users/me` | Required | 200, 401, 409, 422 |
 | `DELETE` | `/users/me` | Required | 204, 401 |
 
-#### 4.12 — Wire into `api/v1/router.py`
+#### 4.11 — Wire into `api/v1/router.py`
 
-#### 4.13 — Update `docs/api.md`
+#### 4.12 — Update `docs/api.md`
 
 ### Verification
 - [ ] Register → 201, duplicate email → 409

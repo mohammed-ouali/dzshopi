@@ -66,7 +66,7 @@ async def get_products(
     ),
     service: ProductService = Depends(get_product_service),
 ):
-    items, total = await service.list_products(
+    items, total = await service.get_all_products(
         page=page,
         limit=limit,
         q=q,
