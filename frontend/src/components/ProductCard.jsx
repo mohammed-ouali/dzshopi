@@ -1,9 +1,12 @@
 
 import { ShoppingCart, Heart } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { selectCategory } from "../redux/slace/Product";
 
 const ProductCard = ({ offer }) => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   if (!offer) return null;
 
@@ -14,6 +17,13 @@ const ProductCard = ({ offer }) => {
     if (!productUrl) return;
     if (e.target.closest("a, button")) return;
     navigate(productUrl);
+  };
+
+  const handleCategoryClick = (e) => {
+    e.stopPropagation();
+    if (!offer.category) return;
+    dispatch(selectCategory(offer.category));
+    navigate("/products", { state: { selectedCategory: offer.category } });
   };
 
   return (
@@ -58,9 +68,15 @@ const ProductCard = ({ offer }) => {
 
       {/* Content */}
       <div className="p-3 sm:p-4">
-        <p className="mb-1 text-xs font-semibold text-emerald-600">
-          {offer.category}
-        </p>
+        {offer.category && (
+          <button
+            type="button"
+            onClick={handleCategoryClick}
+            className="mb-1 block cursor-pointer text-left text-xs font-semibold text-emerald-600 transition hover:underline"
+          >
+            {offer.category}
+          </button>
+        )}
 
         {productUrl ? (
           <Link to={productUrl} className="block cursor-pointer">

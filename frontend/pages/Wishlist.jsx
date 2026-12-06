@@ -1,6 +1,8 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { selectCategory } from "../src/redux/slace/Product";
 import {
   Heart,
   ShoppingCart,
@@ -58,6 +60,7 @@ const initialWishlist = [
 ];
 
 export default function Wishlist() {
+  const dispatch = useDispatch();
   const [wishlist, setWishlist] = useState(initialWishlist);
   const [cartMessage, setCartMessage] = useState("");
 
@@ -200,9 +203,14 @@ export default function Wishlist() {
                   {/* PRODUCT DETAILS */}
                   <div className="min-w-0 flex-1">
 
-                    <span className="text-[10px] font-bold uppercase tracking-[1.5px] text-[#00A86B]">
+                    <Link
+                      to="/products"
+                      state={{ selectedCategory: product.category }}
+                      onClick={() => dispatch(selectCategory(product.category))}
+                      className="inline-block cursor-pointer text-[10px] font-bold uppercase tracking-[1.5px] text-[#00A86B] transition hover:underline"
+                    >
                       {product.category}
-                    </span>
+                    </Link>
 
                     <Link to={`/product/${product.id}`} className="cursor-pointer">
                       <h3 className="mt-2 text-lg font-bold text-[#10251D] transition hover:text-[#00A86B]">

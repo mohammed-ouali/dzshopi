@@ -79,6 +79,19 @@ function ProductFilter({ mode = "products" }) {
     dispatch(modeConfig.resetAction());
   };
 
+  // CATEGORY CHANGE
+  const handleCategoryChange = (nextCategory) => {
+    setCategory(nextCategory);
+    dispatch(
+      modeConfig.applyAction({
+        category: nextCategory,
+        minPrice,
+        maxPrice,
+        sort,
+      })
+    );
+  };
+
   // APPLY FILTERS
   const handleApplyFilters = () => {
     dispatch(
@@ -111,7 +124,7 @@ function ProductFilter({ mode = "products" }) {
           <div className="relative">
             <select
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => handleCategoryChange(e.target.value)}
               className="w-full cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white py-2.5 pl-3 pr-9 text-sm text-gray-700 outline-none transition hover:border-[#00A86B] focus:border-[#00A86B] sm:w-48"
             >
               <option value="All">All Categories</option>

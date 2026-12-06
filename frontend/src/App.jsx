@@ -1,8 +1,12 @@
 
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { resetFilters, selectCategory } from "./redux/slace/Product";
 
 import Navbar from "./components/NavBar";
 import Footer from "./components/Footer";
+import ScrollToTop from "./components/ScrollToTop";
 import BestDeals from "../pages/BestDeals";
 import Products from "../pages/Products";
 import  Home  from "../pages/Home";
@@ -16,9 +20,44 @@ import Cart from "../pages/Cart";
 import ProductDetailsPage from "../pages/ProductDetailsPage";
 
 
+function ProductsFilterRouteSync() {
+  const location = useLocation();
+  const dispatch = useDispatch();
+  const prevPathnameRef = useRef(location.pathname);
+
+  useEffect(() => {
+    const prevPathname = prevPathnameRef.current;
+    const currentPathname = location.pathname;
+    prevPathnameRef.current = currentPathname;
+
+    const searchParams = new URLSearchParams(location.search);
+    const queryCategory = searchParams.get("category");
+    const stateCategory = location.state?.selectedCategory;
+
+    if (currentPathname === "/products") {
+      if (stateCategory) {
+        dispatch(selectCategory(stateCategory));
+      } else if (queryCategory) {
+        dispatch(selectCategory(queryCategory));
+      } else {
+        dispatch(resetFilters());
+      }
+      return;
+    }
+
+    if (prevPathname === "/products" && currentPathname !== "/products") {
+      dispatch(resetFilters());
+    }
+  }, [location.pathname, location.search, location.key, location.state, dispatch]);
+
+  return null;
+}
+
 const App = () => {
   return (
     <BrowserRouter>
+      <ScrollToTop />
+      <ProductsFilterRouteSync />
       <div className="min-h-screen bg-gray-100">
 
         <Navbar />
