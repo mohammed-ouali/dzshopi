@@ -5,26 +5,90 @@ import {
   ChevronDown,
   RotateCcw,
   ArrowUpDown,
-
 } from "lucide-react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 
-function ProductFilter() {
+import {
+  filterProducts,
+  resetFilters as resetProductsFilters,
+  filterBestDeals,
+  resetBestDealsFilters,
+  filterNewArrivals,
+  resetNewArrivalsFilters,
+} from "../redux/slace/Product";
 
-  const categoryList = useSelector((state) => state.Category.categorys);
+const DEFAULT_FILTERS = {
+  category: "All",
+  minPrice: "",
+  maxPrice: "",
+  sort: "default",
+};
 
+const FILTER_MODE_CONFIG = {
+  products: {
+    selectFilters: (state) => state?.Product?.productsFilters,
+    applyAction: filterProducts,
+    resetAction: resetProductsFilters,
+  },
+  bestDeals: {
+    selectFilters: (state) => state?.Product?.bestDealsFilters,
+    applyAction: filterBestDeals,
+    resetAction: resetBestDealsFilters,
+  },
+  newArrivals: {
+    selectFilters: (state) => state?.Product?.newArrivalsFilters,
+    applyAction: filterNewArrivals,
+    resetAction: resetNewArrivalsFilters,
+  },
+};
 
-  const [category, setCategory] = useState(categoryList ? categoryList[0] : "All");
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
-  const [sort, setSort] = useState("default");
+function ProductFilter({ mode = "products" }) {
+  const dispatch = useDispatch();
 
+  const rawCategoryList = useSelector(
+    (state) => state?.Category?.categorys
+  );
+  const categoryList = Array.isArray(rawCategoryList) ? rawCategoryList : [];
 
+  const modeConfig = FILTER_MODE_CONFIG[mode] || FILTER_MODE_CONFIG.products;
+  const savedFilters = useSelector(modeConfig.selectFilters) || DEFAULT_FILTERS;
+
+  const [category, setCategory] = useState(savedFilters.category ?? "All");
+  const [minPrice, setMinPrice] = useState(savedFilters.minPrice ?? "");
+  const [maxPrice, setMaxPrice] = useState(savedFilters.maxPrice ?? "");
+  const [sort, setSort] = useState(savedFilters.sort ?? "default");
+
+  const savedFiltersKey = `${mode}|${savedFilters.category ?? "All"}|${savedFilters.minPrice ?? ""}|${savedFilters.maxPrice ?? ""}|${savedFilters.sort ?? "default"}`;
+  const [prevFiltersKey, setPrevFiltersKey] = useState(savedFiltersKey);
+
+  if (prevFiltersKey !== savedFiltersKey) {
+    setPrevFiltersKey(savedFiltersKey);
+    setCategory(savedFilters.category ?? "All");
+    setMinPrice(savedFilters.minPrice ?? "");
+    setMaxPrice(savedFilters.maxPrice ?? "");
+    setSort(savedFilters.sort ?? "default");
+  }
+
+  // RESET FILTERS
   const resetFilters = () => {
     setCategory("All");
     setMinPrice("");
     setMaxPrice("");
     setSort("default");
+
+    dispatch(modeConfig.resetAction());
+  };
+
+  // APPLY FILTERS
+  const handleApplyFilters = () => {
+    dispatch(
+      modeConfig.applyAction({
+        category,
+        minPrice,
+        maxPrice,
+        sort,
+      })
+    );
   };
 
   return (
@@ -46,16 +110,19 @@ function ProductFilter() {
           {/* CATEGORY */}
           <div className="relative">
             <select
-              value={categoryList[0] ? category : "All"}
+              value={category}
               onChange={(e) => setCategory(e.target.value)}
               className="w-full cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white py-2.5 pl-3 pr-9 text-sm text-gray-700 outline-none transition hover:border-[#00A86B] focus:border-[#00A86B] sm:w-48"
             >
-              {categoryList.map((cat) => (
-                <option key={cat.id} value={cat.name}>
-                  {cat.name}
-                </option>
-              ))}
+              <option value="All">All Categories</option>
 
+              {categoryList
+                .filter((cat) => cat && cat.name && cat.name !== "mano")
+                .map((cat, index) => (
+                  <option key={cat.id ?? cat.name ?? index} value={cat.name}>
+                    {cat.name}
+                  </option>
+                ))}
             </select>
 
             <ChevronDown
@@ -89,6 +156,7 @@ function ProductFilter() {
 
           {/* RESET */}
           <button
+            type="button"
             onClick={resetFilters}
             className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-gray-500 transition hover:text-[#00A86B]"
           >
@@ -114,9 +182,16 @@ function ProductFilter() {
           </select>
         </div>
 
+        {/* APPLY FILTERS */}
+        <button
+          type="button"
+          onClick={handleApplyFilters}
+          className="cursor-pointer rounded-lg bg-[#00A86B] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#008f5b]"
+        >
+          Apply Filters
+        </button>
+
       </div>
-
-
     </div>
   );
 }

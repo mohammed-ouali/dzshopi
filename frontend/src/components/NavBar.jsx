@@ -28,7 +28,8 @@ export default function Navbar({ cartCount = 0 }) {
 
   const navigate = useNavigate();
 
-  const categories = useSelector((state)=>state.Category.categorys);
+  const rawCategories = useSelector((state) => state?.Category?.categorys);
+  const categories = Array.isArray(rawCategories) ? rawCategories : [];
 
 
   // Close categories when clicking outside
@@ -321,12 +322,12 @@ export default function Navbar({ cartCount = 0 }) {
               {categoriesOpen &&
                 categories.map((category) => (
                   <Link
-                    key={category}
-                    to={`/category/${encodeURIComponent(category)}`}
+                    key={category.id}
+                    to={`/category/${encodeURIComponent(category.name)}`}
                     className="block cursor-pointer py-2 pl-4 text-sm text-gray-600 transition hover:text-[#00A86B]"
                     onClick={closeMobileMenu}
                   >
-                    {category}
+                    {category.name}
                   </Link>
                 ))}
 

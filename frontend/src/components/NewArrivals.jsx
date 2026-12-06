@@ -12,9 +12,10 @@ import ProductCard from "./ProductCard";
 const NewArrivals = () => {
   const sliderRef = useRef(null);
 
-  const newArrivals = useSelector(
-    (state) => state.Product.NewArrivalsProducts
+  const rawNewArrivals = useSelector(
+    (state) => state?.Product?.NewArrivalsProducts
   );
+  const newArrivals = Array.isArray(rawNewArrivals) ? rawNewArrivals : [];
 
   const scroll = (direction) => {
     if (sliderRef.current) {

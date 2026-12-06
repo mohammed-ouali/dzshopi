@@ -1,7 +1,10 @@
-/* eslint-disable no-empty-pattern */
+
+
+
 
 import { createSlice } from "@reduxjs/toolkit";
 
+// ALL PRODUCTS
 const Allproducts = [
   // ELECTRONICS
   {
@@ -388,27 +391,159 @@ const Allproducts = [
   },
 ];
 
-const initialState = {
-  Allproducts: Allproducts,
 
-  FilteredProducts: [...Allproducts],
 
-  BestDealsProducts: Allproducts.filter(
-    (product) => product.discount >= 15
-  ),
-
-  NewArrivalsProducts: Allproducts.filter(
-    (product) => product.isNew === true
-  ),
+const DEFAULT_FILTERS = {
+  category: "All",
+  minPrice: "",
+  maxPrice: "",
+  sort: "default",
 };
 
-const Product = createSlice({
-  name: "products",
-  initialState,
+const cloneProducts = (products) =>
+  Array.isArray(products) ? products.map((product) => ({ ...product })) : [];
 
-  reducers: {},
+const normalizeFilters = (payload = {}) => ({
+  category: payload?.category || "All",
+  minPrice:
+    payload?.minPrice !== null &&
+    payload?.minPrice !== undefined &&
+    String(payload.minPrice).trim() !== ""
+      ? String(payload.minPrice)
+      : "",
+  maxPrice:
+    payload?.maxPrice !== null &&
+    payload?.maxPrice !== undefined &&
+    String(payload.maxPrice).trim() !== ""
+      ? String(payload.maxPrice)
+      : "",
+  sort: payload?.sort || "default",
 });
 
-export const {} = Product.actions;
+/**
+ * Applies category, price range, and sort filters to a fresh copy of sourceProducts
+ * without mutating the original array or product objects.
+ */
+const applyProductFilters = (sourceProducts, filters) => {
+  let products = cloneProducts(sourceProducts);
+  const { category, minPrice, maxPrice, sort } = filters || DEFAULT_FILTERS;
 
-export default Product.reducer;
+  if (category && category !== "All") {
+    products = products.filter((product) => product?.category === category);
+  }
+
+  if (minPrice !== "") {
+    const parsedMin = Number(minPrice);
+    if (!Number.isNaN(parsedMin)) {
+      products = products.filter(
+        (product) => Number(product?.price ?? 0) >= parsedMin
+      );
+    }
+  }
+
+  if (maxPrice !== "") {
+    const parsedMax = Number(maxPrice);
+    if (!Number.isNaN(parsedMax)) {
+      products = products.filter(
+        (product) => Number(product?.price ?? 0) <= parsedMax
+      );
+    }
+  }
+
+  if (sort === "low") {
+    products.sort((a, b) => Number(a?.price ?? 0) - Number(b?.price ?? 0));
+  } else if (sort === "high") {
+    products.sort((a, b) => Number(b?.price ?? 0) - Number(a?.price ?? 0));
+  } else if (sort === "name") {
+    products.sort((a, b) =>
+      String(a?.name ?? "").localeCompare(String(b?.name ?? ""))
+    );
+  }
+
+  return products;
+};
+
+const initialAllProducts = cloneProducts(Allproducts);
+const initialBestDeals = cloneProducts(
+  Allproducts.filter((product) => product.discount >= 15)
+);
+const initialNewArrivals = cloneProducts(
+  Allproducts.filter((product) => product.isNew === true)
+);
+
+const initialState = {
+  // Products page independent state
+  Allproducts: initialAllProducts,
+  FilteredProducts: cloneProducts(initialAllProducts),
+  productsFilters: { ...DEFAULT_FILTERS },
+
+  // Best Deals page independent state
+  AllBestDeals: initialBestDeals,
+  BestDealsProducts: cloneProducts(initialBestDeals),
+  bestDealsFilters: { ...DEFAULT_FILTERS },
+
+  // New Arrivals independent state
+  AllNewArrivals: initialNewArrivals,
+  NewArrivalsProducts: cloneProducts(initialNewArrivals),
+  newArrivalsFilters: { ...DEFAULT_FILTERS },
+};
+
+const productSlice = createSlice({
+  name: "Product",
+  initialState,
+
+  reducers: {
+    // Products page filters (independent)
+    filterProducts: (state, action) => {
+      const normalized = normalizeFilters(action.payload);
+      state.productsFilters = normalized;
+      state.FilteredProducts = applyProductFilters(state.Allproducts, normalized);
+    },
+
+    resetFilters: (state) => {
+      state.productsFilters = { ...DEFAULT_FILTERS };
+      state.FilteredProducts = cloneProducts(state.Allproducts);
+    },
+
+    // Best Deals page filters (independent)
+    filterBestDeals: (state, action) => {
+      const normalized = normalizeFilters(action.payload);
+      state.bestDealsFilters = normalized;
+      state.BestDealsProducts = applyProductFilters(
+        state.AllBestDeals,
+        normalized
+      );
+    },
+
+    resetBestDealsFilters: (state) => {
+      state.bestDealsFilters = { ...DEFAULT_FILTERS };
+      state.BestDealsProducts = cloneProducts(state.AllBestDeals);
+    },
+
+    // New Arrivals filters (independent)
+    filterNewArrivals: (state, action) => {
+      const normalized = normalizeFilters(action.payload);
+      state.newArrivalsFilters = normalized;
+      state.NewArrivalsProducts = applyProductFilters(
+        state.AllNewArrivals,
+        normalized
+      );
+    },
+
+    resetNewArrivalsFilters: (state) => {
+      state.newArrivalsFilters = { ...DEFAULT_FILTERS };
+      state.NewArrivalsProducts = cloneProducts(state.AllNewArrivals);
+    },
+  },
+});
+
+export const {
+  filterProducts,
+  resetFilters,
+  filterBestDeals,
+  resetBestDealsFilters,
+  filterNewArrivals,
+  resetNewArrivalsFilters,
+} = productSlice.actions;
+
+export default productSlice.reducer;

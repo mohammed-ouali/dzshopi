@@ -13,6 +13,7 @@ import Wishlist from "../pages/Wishlist";
 import Orders from "../pages/Orders";
 import Settings from "../pages/Settings";
 import Cart from "../pages/Cart";
+import ProductDetailsPage from "../pages/ProductDetailsPage";
 
 
 const App = () => {
@@ -25,6 +26,7 @@ const App = () => {
         <Routes>
           <Route path="/" element={<Home/>} />
           <Route path="/products" element={<Products />} />
+          <Route path="/product/:id" element={<ProductDetailsPage />} />
           <Route path="/best-deals" element={<BestDeals />} />
           <Route path="/about" element={<AboutUs/>} />
           <Route path="/contact" element={<ContactUs/>} />
