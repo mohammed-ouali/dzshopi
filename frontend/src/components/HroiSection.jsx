@@ -1,3 +1,6 @@
+import { Link } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { selectCategory } from "../redux/slace/Product";
 import {
   Tag,
   ArrowRight,
@@ -10,6 +13,7 @@ import {
 } from "lucide-react";
 
 const HeroSection = () => {
+  const dispatch = useDispatch();
   const features = [
     { icon: Truck, title: "Fast Delivery", description: "Across Algeria" },
     { icon: ShieldCheck, title: "Secure Payment", description: "Safe & Protected" },
@@ -151,9 +155,14 @@ const HeroSection = () => {
 
               {/* Product Details */}
               <div className="px-2 pb-2 pt-3 sm:pt-4">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-green-700 sm:text-xs">
+                <Link
+                  to="/products"
+                  state={{ selectedCategory: "Electronics" }}
+                  onClick={() => dispatch(selectCategory("Electronics"))}
+                  className="inline-block cursor-pointer text-[10px] font-semibold uppercase tracking-wider text-green-700 transition hover:underline sm:text-xs"
+                >
                   Electronics
-                </p>
+                </Link>
                 <h3 className="mt-1 text-lg font-extrabold sm:text-xl">
                   Premium Headphones
                 </h3>

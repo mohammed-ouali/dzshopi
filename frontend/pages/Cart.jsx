@@ -1,6 +1,8 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { selectCategory } from "../src/redux/slace/Product";
 import {
   ShoppingBag,
   Trash2,
@@ -50,6 +52,7 @@ const initialCart = [
 
 function Cart() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const [cart, setCart] = useState(initialCart);
   const [promoCode, setPromoCode] = useState("");
@@ -173,9 +176,14 @@ function Cart() {
                       </div>
 
                       <div className="flex min-w-0 flex-1 flex-col justify-center">
-                        <span className="mb-1 text-xs font-medium text-[#00A86B]">
+                        <Link
+                          to="/products"
+                          state={{ selectedCategory: item.category }}
+                          onClick={() => dispatch(selectCategory(item.category))}
+                          className="mb-1 inline-block w-fit cursor-pointer text-xs font-medium text-[#00A86B] transition hover:underline"
+                        >
                           {item.category}
-                        </span>
+                        </Link>
 
                         <h3 className="line-clamp-2 font-bold text-[#0B2E26]">
                           {item.name}

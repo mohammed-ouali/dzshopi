@@ -1,6 +1,7 @@
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "motion/react";
 
 import WilcomBaner from "./WilcomBaner";
 import logo from "../../assets/Logo.png";
@@ -15,24 +16,149 @@ import {
   Package,
   Heart,
 } from "lucide-react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { selectCategory } from "../redux/slace/Product";
+
+const MAX_SEARCH_RESULTS = 8;
+
+function SearchResultsDropdown({
+  show,
+  results,
+  totalCount,
+  onSelect,
+}) {
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.div
+          initial={{ opacity: 0, y: -6, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -6, scale: 0.98 }}
+          transition={{ duration: 0.16, ease: "easeOut" }}
+          role="listbox"
+          aria-label="Search results"
+          className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-xl"
+        >
+          {results.length > 0 ? (
+            <>
+              <div className="border-b border-gray-100 bg-gray-50/80 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                {totalCount > results.length
+                  ? `Showing ${results.length} of ${totalCount} products`
+                  : `${totalCount} ${totalCount === 1 ? "product" : "products"} found`}
+              </div>
+
+              <ul className="max-h-72 divide-y divide-gray-100 overflow-y-auto sm:max-h-80">
+                {results.map((product) => {
+                  const productId = product._id ?? product.id;
+                  const productName = product.name || product.title || "Product";
+                  const productImage =
+                    product.image ||
+                    product.images?.[0] ||
+                    "https://placehold.co/100";
+                  const formattedPrice = `${Number(product.price ?? 0).toLocaleString("en-US")} DA`;
+
+                  return (
+                    <li key={productId}>
+                      <Link
+                        to={`/product/${productId}`}
+                        onClick={onSelect}
+                        className="group flex cursor-pointer items-center gap-3 px-4 py-2.5 transition hover:bg-emerald-50/70"
+                      >
+                        <img
+                          src={productImage}
+                          alt={productName}
+                          className="h-12 w-12 shrink-0 rounded-lg bg-gray-100 object-cover"
+                        />
+
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-gray-800 transition group-hover:text-[#00A86B]">
+                            {productName}
+                          </p>
+                          {product.category && (
+                            <p className="truncate text-xs text-gray-400">
+                              {product.category?.name || product.category}
+                            </p>
+                          )}
+                        </div>
+
+                        <span className="shrink-0 text-sm font-bold text-[#0B2E26]">
+                          {formattedPrice}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          ) : (
+            <div className="px-4 py-6 text-center">
+              <Search size={22} className="mx-auto text-gray-300" />
+              <p className="mt-2 text-sm font-semibold text-gray-700">
+                No products found
+              </p>
+              <p className="mt-1 text-xs text-gray-400">
+                Try searching with a different product name.
+              </p>
+            </div>
+          )}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
 
 
 export default function Navbar({ cartCount = 0 }) {
   const [search, setSearch] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
 
   const categoriesRef = useRef(null);
   const mobileCategoriesRef = useRef(null);
+  const desktopSearchRef = useRef(null);
+  const mobileSearchRef = useRef(null);
 
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const rawCategories = useSelector((state) => state?.Category?.categorys);
   const categories = Array.isArray(rawCategories) ? rawCategories : [];
 
+  const rawProducts = useSelector((state) => state?.Product?.Allproducts);
+  const products = useMemo(
+    () => (Array.isArray(rawProducts) ? rawProducts : []),
+    [rawProducts]
+  );
 
-  // Close categories when clicking outside
+  const trimmedSearch = search.trim();
+  const normalizedQuery = trimmedSearch.toLowerCase();
+
+  const matchingProducts = useMemo(() => {
+    if (!normalizedQuery) return [];
+
+    return products
+      .filter((product) =>
+        String(product?.name ?? product?.title ?? "")
+          .toLowerCase()
+          .includes(normalizedQuery)
+      )
+      .sort((a, b) => {
+        const nameA = String(a?.name ?? a?.title ?? "").toLowerCase();
+        const nameB = String(b?.name ?? b?.title ?? "").toLowerCase();
+        const aStarts = nameA.startsWith(normalizedQuery);
+        const bStarts = nameB.startsWith(normalizedQuery);
+
+        if (aStarts !== bStarts) return aStarts ? -1 : 1;
+        return nameA.localeCompare(nameB);
+      });
+  }, [products, normalizedQuery]);
+
+  const visibleSearchResults = matchingProducts.slice(0, MAX_SEARCH_RESULTS);
+  const showSearchDropdown = searchOpen && trimmedSearch.length > 0;
+
+
+  // Close dropdowns when clicking outside or pressing Escape
   useEffect(() => {
     function handleClickOutside(event) {
       const clickedDesktop =
@@ -44,12 +170,30 @@ export default function Navbar({ cartCount = 0 }) {
       if (!clickedDesktop && !clickedMobile) {
         setCategoriesOpen(false);
       }
+
+      const clickedDesktopSearch =
+        desktopSearchRef.current?.contains(event.target);
+      const clickedMobileSearch =
+        mobileSearchRef.current?.contains(event.target);
+
+      if (!clickedDesktopSearch && !clickedMobileSearch) {
+        setSearchOpen(false);
+      }
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setSearchOpen(false);
+        setCategoriesOpen(false);
+      }
     }
 
     document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
 
@@ -61,22 +205,47 @@ export default function Navbar({ cartCount = 0 }) {
     { label: "Contact Us", href: "/contact" },
   ];
 
+  // Clear dropdown and mobile menu after selecting a product
+  function handleSelectProduct() {
+    setSearch("");
+    setSearchOpen(false);
+    setMobileOpen(false);
+  }
+
   // Search
   function handleSearch(e) {
     e.preventDefault();
 
-    const query = search.trim();
-
-    if (query) {
-      navigate(`/products?search=${encodeURIComponent(query)}`);
-      setMobileOpen(false);
+    if (!trimmedSearch) {
+      setSearchOpen(false);
+      return;
     }
+
+    if (matchingProducts.length === 1) {
+      const onlyProductId = matchingProducts[0]._id ?? matchingProducts[0].id;
+      if (onlyProductId !== undefined && onlyProductId !== null) {
+        handleSelectProduct();
+        navigate(`/product/${onlyProductId}`);
+        return;
+      }
+    }
+
+    setSearchOpen(true);
+  }
+
+  // Select category and close menus
+  function handleCategorySelect(categoryName) {
+    dispatch(selectCategory(categoryName));
+    setCategoriesOpen(false);
+    setMobileOpen(false);
+    setSearchOpen(false);
   }
 
   // Close mobile menu
   function closeMobileMenu() {
     setMobileOpen(false);
     setCategoriesOpen(false);
+    setSearchOpen(false);
   }
 
   return (
@@ -98,29 +267,57 @@ export default function Navbar({ cartCount = 0 }) {
         </Link>
 
         {/* Desktop search */}
-        <form
-          onSubmit={handleSearch}
-          className="hidden flex-1 md:block"
-        >
-          <div className="flex rounded-xl border border-gray-200 bg-gray-50 focus-within:border-[#00A86B] focus-within:ring-2 focus-within:ring-[#00A86B]/15">
+        <div ref={desktopSearchRef} className="relative hidden flex-1 md:block">
+          <form onSubmit={handleSearch}>
+            <div className="flex items-center rounded-xl border border-gray-200 bg-gray-50 focus-within:border-[#00A86B] focus-within:ring-2 focus-within:ring-[#00A86B]/15">
 
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search for a product..."
-              aria-label="Search for a product"
-              className="w-full bg-transparent px-4 py-3 text-sm text-gray-800 outline-none"
-            />
+              <input
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setSearchOpen(true);
+                }}
+                onFocus={() => {
+                  if (trimmedSearch) setSearchOpen(true);
+                }}
+                placeholder="Search for a product..."
+                aria-label="Search for a product"
+                aria-expanded={showSearchDropdown}
+                autoComplete="off"
+                className="w-full bg-transparent px-4 py-3 text-sm text-gray-800 outline-none"
+              />
 
-            <button
-              type="submit"
-              aria-label="Search"
-              className="m-1 flex cursor-pointer items-center justify-center rounded-lg bg-[#00A86B] px-4 text-white transition hover:bg-[#008F5B]"
-            >
-              <Search size={19} />
-            </button>
-          </div>
-        </form>
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setSearchOpen(false);
+                  }}
+                  aria-label="Clear search"
+                  className="mr-1 cursor-pointer rounded-full p-1 text-gray-400 transition hover:bg-gray-200/70 hover:text-gray-600"
+                >
+                  <X size={16} />
+                </button>
+              )}
+
+              <button
+                type="submit"
+                aria-label="Search"
+                className="m-1 flex cursor-pointer items-center justify-center self-stretch rounded-lg bg-[#00A86B] px-4 text-white transition hover:bg-[#008F5B]"
+              >
+                <Search size={19} />
+              </button>
+            </div>
+          </form>
+
+          <SearchResultsDropdown
+            show={showSearchDropdown}
+            results={visibleSearchResults}
+            totalCount={matchingProducts.length}
+            onSelect={handleSelectProduct}
+          />
+        </div>
 
         {/* Actions */}
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-4">
@@ -239,9 +436,10 @@ export default function Navbar({ cartCount = 0 }) {
                 {categories.map((category) => (
                   <Link
                     key={category.id}
-                    to={`/category/${encodeURIComponent(category.name)}`}
+                    to="/products"
+                    state={{ selectedCategory: category.name }}
                     className="block cursor-pointer rounded-lg px-3 py-2.5 text-sm text-gray-700 transition hover:bg-emerald-50 hover:text-[#008F5B]"
-                    onClick={() => setCategoriesOpen(false)}
+                    onClick={() => handleCategorySelect(category.name)}
                   >
                     {category.name}
                   </Link>
@@ -270,25 +468,58 @@ export default function Navbar({ cartCount = 0 }) {
         <div className="border-t border-gray-100 bg-white p-4 md:hidden">
 
           {/* Mobile search */}
-          <form onSubmit={handleSearch} className="mb-4 flex gap-2">
+          <div ref={mobileSearchRef} className="relative mb-4">
+            <form onSubmit={handleSearch} className="flex gap-2">
 
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search..."
-              aria-label="Search for a product"
-              className="min-w-0 flex-1 rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-[#00A86B]"
+              <div className="flex min-w-0 flex-1 items-center rounded-xl border border-gray-200 focus-within:border-[#00A86B]">
+                <input
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setSearchOpen(true);
+                  }}
+                  onFocus={() => {
+                    if (trimmedSearch) setSearchOpen(true);
+                  }}
+                  placeholder="Search..."
+                  aria-label="Search for a product"
+                  aria-expanded={showSearchDropdown}
+                  autoComplete="off"
+                  className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm outline-none"
+                />
+
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch("");
+                      setSearchOpen(false);
+                    }}
+                    aria-label="Clear search"
+                    className="mr-2 cursor-pointer rounded-full p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                aria-label="Search"
+                className="cursor-pointer rounded-xl bg-[#00A86B] px-4 text-white transition hover:bg-[#008F5B]"
+              >
+                <Search size={20} />
+              </button>
+
+            </form>
+
+            <SearchResultsDropdown
+              show={showSearchDropdown}
+              results={visibleSearchResults}
+              totalCount={matchingProducts.length}
+              onSelect={handleSelectProduct}
             />
-
-            <button
-              type="submit"
-              aria-label="Search"
-              className="cursor-pointer rounded-xl bg-[#00A86B] px-4 text-white transition hover:bg-[#008F5B]"
-            >
-              <Search size={20} />
-            </button>
-
-          </form>
+          </div>
 
           <div className="flex flex-col">
 
@@ -323,9 +554,10 @@ export default function Navbar({ cartCount = 0 }) {
                 categories.map((category) => (
                   <Link
                     key={category.id}
-                    to={`/category/${encodeURIComponent(category.name)}`}
+                    to="/products"
+                    state={{ selectedCategory: category.name }}
                     className="block cursor-pointer py-2 pl-4 text-sm text-gray-600 transition hover:text-[#00A86B]"
-                    onClick={closeMobileMenu}
+                    onClick={() => handleCategorySelect(category.name)}
                   >
                     {category.name}
                   </Link>
