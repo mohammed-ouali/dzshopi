@@ -1,23 +1,59 @@
 
-import { ShoppingCart } from "lucide-react";
+import { ShoppingCart, Heart } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 
 const ProductCard = ({ offer }) => {
+  const navigate = useNavigate();
+
+  if (!offer) return null;
+
+  const productId = offer._id ?? offer.id;
+  const productUrl = productId !== undefined && productId !== null ? `/product/${productId}` : null;
+
+  const handleCardClick = (e) => {
+    if (!productUrl) return;
+    if (e.target.closest("a, button")) return;
+    navigate(productUrl);
+  };
+
   return (
     <div
-      className="group overflow-hidden rounded-2xl border border-gray-100 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+      onClick={handleCardClick}
+      className="group cursor-pointer overflow-hidden rounded-2xl border border-gray-100 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl"
     >
       {/* Image */}
       <div className="relative overflow-hidden">
-        <img
-          src={offer.image}
-          alt={offer.name}
-          loading="lazy"
-          className="h-40 w-full object-cover transition duration-500 group-hover:scale-105 sm:h-52"
-        />
+        {productUrl ? (
+          <Link to={productUrl} className="block cursor-pointer">
+            <img
+              src={offer.image}
+              alt={offer.name}
+              loading="lazy"
+              className="h-40 w-full object-cover transition duration-500 group-hover:scale-105 sm:h-52"
+            />
+          </Link>
+        ) : (
+          <img
+            src={offer.image}
+            alt={offer.name}
+            loading="lazy"
+            className="h-40 w-full object-cover transition duration-500 group-hover:scale-105 sm:h-52"
+          />
+        )}
 
-        <span className="absolute left-2 top-2 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white sm:left-3 sm:top-3">
-          -{offer.discount}%
+        <span className="pointer-events-none absolute left-2 top-2 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white sm:left-3 sm:top-3">
+          -{offer.discount ?? 0}%
         </span>
+
+        {/* Wishlist Icon */}
+        <button
+          type="button"
+          onClick={(e) => e.stopPropagation()}
+          className="absolute right-2 top-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white shadow-md transition hover:bg-emerald-50 sm:right-3 sm:top-3"
+          aria-label="Add to wishlist"
+        >
+          <Heart size={18} className="text-gray-600 transition hover:text-red-500" />
+        </button>
       </div>
 
       {/* Content */}
@@ -26,21 +62,33 @@ const ProductCard = ({ offer }) => {
           {offer.category}
         </p>
 
-        <h3 className="truncate text-sm font-bold text-gray-900 sm:text-base">
-          {offer.name}
-        </h3>
+        {productUrl ? (
+          <Link to={productUrl} className="block cursor-pointer">
+            <h3 className="truncate text-sm font-bold text-gray-900 sm:text-base">
+              {offer.name}
+            </h3>
+          </Link>
+        ) : (
+          <h3 className="truncate text-sm font-bold text-gray-900 sm:text-base">
+            {offer.name}
+          </h3>
+        )}
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="text-base font-extrabold text-gray-900 sm:text-lg">
-            {offer.price.toLocaleString()} DA
+            {(offer.price ?? 0).toLocaleString()} DA
           </span>
 
           <span className="text-xs text-gray-400 line-through sm:text-sm">
-            {offer.oldPrice.toLocaleString()} DA
+            {(offer.oldPrice ?? 0).toLocaleString()} DA
           </span>
         </div>
 
-        <button className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0B2E26] py-2.5 text-xs font-bold text-white transition hover:bg-emerald-600 sm:py-3 sm:text-sm">
+        <button
+          type="button"
+          onClick={(e) => e.stopPropagation()}
+          className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0B2E26] py-2.5 text-xs font-bold text-white transition hover:bg-emerald-600 sm:py-3 sm:text-sm"
+        >
           <ShoppingCart size={16} />
           Add to Cart
         </button>

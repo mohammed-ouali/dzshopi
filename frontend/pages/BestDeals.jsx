@@ -115,7 +115,7 @@ export default function BestDeals() {
 
         {/* Filters */}
         <div className="px-3 sm:px-5 lg:px-10">
-          <ProductFilter />
+          <ProductFilter mode="bestDeals" />
         </div>
 
         {/* PRODUCTS GRID OR EMPTY STATE */}

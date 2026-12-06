@@ -5,7 +5,6 @@ import logo from "../../assets/Logo.png";
 
 
 import {
-  ShoppingBag,
   Mail,
   Phone,
   MapPin,

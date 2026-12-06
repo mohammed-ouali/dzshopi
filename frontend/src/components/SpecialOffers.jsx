@@ -12,9 +12,10 @@ import ProductCard from "./ProductCard";
 const SpecialOffers = () => {
   const sliderRef = useRef(null);
 
-  const offers = useSelector(
-    (state) => state.Product.BestDealsProducts
+  const rawOffers = useSelector(
+    (state) => state?.Product?.AllBestDeals
   );
+  const offers = Array.isArray(rawOffers) ? rawOffers : [];
 
   const scroll = (direction) => {
     if (sliderRef.current) {

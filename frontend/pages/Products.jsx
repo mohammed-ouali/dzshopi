@@ -1,4 +1,6 @@
 
+import { useEffect } from "react";
+import { useDispatch } from "react-redux";
 import {
   ShoppingBag,
 
@@ -6,9 +8,18 @@ import {
 } from "lucide-react";
 
 import ProductsSection from "../src/components/ProductsSection";
+import { resetFilters } from "../src/redux/slace/Product";
 
 export default function Products() {
+  const dispatch = useDispatch();
 
+  useEffect(() => {
+    dispatch(resetFilters());
+
+    return () => {
+      dispatch(resetFilters());
+    };
+  }, [dispatch]);
 
   return (
     <main className="min-h-screen w-full bg-white">

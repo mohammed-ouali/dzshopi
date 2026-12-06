@@ -14,9 +14,10 @@ import ProductCard from "./ProductCard";
 const SpecialOffers = () => {
   const [currentPage, setCurrentPage] = useState(1);
 
-  const offers = useSelector(
-    (state) => state.Product.FilteredProducts
+  const rawOffers = useSelector(
+    (state) => state?.Product?.FilteredProducts
   );
+  const offers = Array.isArray(rawOffers) ? rawOffers : [];
 
   const productsPerPage = 12;
 
@@ -69,7 +70,7 @@ const SpecialOffers = () => {
       </div>
 
       {/* Filters */}
-      <ProductFilters />
+      <ProductFilters mode="products" />
 
       {/* Products Grid OR Empty State */}
       {offers.length > 0 ? (
@@ -78,9 +79,7 @@ const SpecialOffers = () => {
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-6">
 
             {currentOffers.map((offer) => (
-            <>
-            <ProductCard offer={offer} />
-            </>
+              <ProductCard key={offer.id} offer={offer} />
             ))}
 
           </div>
