@@ -1,0 +1,72 @@
+from app.shared.pagination import PaginatedResponse
+from app.modules.users.models import User
+from app.modules.users.schemas import UserCreate, UserUpdate, UserResponse
+from app.modules.users.exceptions import UserNotFound, EmailAlreadyExists
+from app.modules.users.repository import UserRepository
+
+class UserService:
+    def __init__(self, repository: UserRepository) -> None:
+        self.repository = repository
+
+    async def get_all_users(
+            self,
+            page: int = 1,
+            limit: int = 10,
+            q: str | None = None,
+            sort_by: str | None = None,
+            order: str | None = None,
+            is_active: bool | None = True,
+    ) -> PaginatedResponse[UserResponse]:
+        items, total = await self.repository.get_all(
+            page=page,
+            limit=limit,
+            q=q,
+            sort_by=sort_by,
+            order=order,
+            is_active=is_active,
+        )
+
+        return PaginatedResponse[UserResponse](
+            items=items,
+            total=total,
+            page=page,
+            limit=limit
+        )
+
+    async def get_user_by_id(self, user_id: int) -> UserResponse | None:
+        user = await self.repository.get_by_id(user_id)
+        if not user or user.is_active is False:
+            raise UserNotFound(f"User with id {user_id} not found")
+        return user
+
+    async def create_user(self, user_create: UserCreate) -> UserResponse:
+        existing_user = await self.repository.get_by_email(user_create.email)
+        if existing_user:
+            raise EmailAlreadyExists(f"User with email {user_create.email} already exists")
+        user = User(
+            first_name=user_create.first_name,
+            last_name=user_create.last_name,
+            email=user_create.email,
+            password=user_create.password,
+            is_active=True
+        )
+        created_user = await self.repository.create(user)
+        await self.repository.session.commit()
+        return created_user
+
+    async def update_user(self, user_id: int, user_update: UserUpdate) -> UserResponse:
+        user = await self.get_user_by_id(user_id)
+        if user_update.email and user_update.email != user.email:
+            existing_user = await self.repository.get_by_email(user_update.email)
+            if existing_user:
+                raise EmailAlreadyExists(f"User with email {user_update.email} already exists")
+        for field, value in user_update.model_dump(exclude_unset=True).items():
+            setattr(user, field, value)
+        updated_user = await self.repository.update(user)
+        await self.repository.session.commit()
+        return updated_user
+
+    async def delete_user(self, user_id: int) -> None:
+        user = await self.get_user_by_id(user_id)
+        await self.repository.delete(user)
+        await self.repository.session.commit()
