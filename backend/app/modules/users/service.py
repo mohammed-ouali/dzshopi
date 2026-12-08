@@ -1,4 +1,5 @@
 from app.shared.pagination import PaginatedResponse
+from app.core.security import get_password_hash
 from app.modules.users.models import User
 from app.modules.users.schemas import UserCreate, UserUpdate, UserResponse
 from app.modules.users.exceptions import UserNotFound, EmailAlreadyExists
@@ -33,7 +34,7 @@ class UserService:
             limit=limit
         )
 
-    async def get_user_by_id(self, user_id: int) -> UserResponse | None:
+    async def get_user_by_id(self, user_id: int) -> UserResponse:
         user = await self.repository.get_by_id(user_id)
         if not user or user.is_active is False:
             raise UserNotFound(f"User with id {user_id} not found")
@@ -47,7 +48,7 @@ class UserService:
             first_name=user_create.first_name,
             last_name=user_create.last_name,
             email=user_create.email,
-            password=user_create.password,
+            password_hash=get_password_hash(user_create.password),
             is_active=True
         )
         created_user = await self.repository.create(user)
