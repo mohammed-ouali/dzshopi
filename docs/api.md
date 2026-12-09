@@ -1,5 +1,23 @@
 # API Overview
 
+## Auth
+
+| Route | Description | Response Schema | Accepted Schema | Status Codes |
+|---|---|---|---|---|
+| `POST /auth/register` | Register a new user account. | `UserResponse` | `RegisterRequest` | 201, 409, 422 |
+| `POST /auth/login` | Authenticate with email and password. | `TokenResponse` | `LoginRequest` | 200, 401, 422 |
+| `POST /auth/refresh` | Exchange a valid refresh token for new tokens. | `TokenResponse` | `RefreshRequest` | 200, 401, 422 |
+
+## Users
+
+| Route | Description | Response Schema | Accepted Schema | Status Codes |
+|---|---|---|---|---|
+| `GET /users` | Retrieve a paginated list of users. | `PaginatedResponse[UserResponse]` | Query: `page`, `limit`, `q`, `sort_by`, `order`, `is_active` | 200, 422 |
+| `GET /users/{user_id}` | Retrieve a user by ID. | `UserResponse` | Path: `user_id` | 200, 404 |
+| `POST /users` | Create a user. | `UserResponse` | `UserCreate` | 201, 409, 422 |
+| `PATCH /users/{user_id}` | Partially update a user. | `UserResponse` | Path: `user_id`; Body: `UserUpdate` | 200, 404, 409, 422 |
+| `DELETE /users/{user_id}` | Deactivate a user. | None | Path: `user_id` | 204, 404 |
+
 ### Categories
 
 | Route | Description | Response Schema | Accepted Schema | Status Codes |

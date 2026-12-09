@@ -53,7 +53,7 @@ Make sure the following tools are installed:
 
 ```bash
 git clone https://github.com/mohammed-ouali/dzshopi.git
-cd e-commerce
+cd dzshopi
 ```
 
 ### 2. Backend setup
