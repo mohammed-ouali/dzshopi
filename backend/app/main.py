@@ -23,8 +23,9 @@ app = FastAPI(
         "customer-specific features."
     ),
     version="0.1.0",
-    debug=settings.debug
+    debug=settings.debug,
 )
+
 
 @app.get(
     "/health/live",
@@ -53,6 +54,7 @@ async def check_readiness():
         )
 
     return {"status": "ready"}
+
 
 app.add_exception_handler(DomainException, domain_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)

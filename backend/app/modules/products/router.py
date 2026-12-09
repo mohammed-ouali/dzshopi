@@ -6,7 +6,6 @@ from app.modules.products.dependencies import get_product_service
 from app.modules.products.schemas import (
     ProductCreate,
     ProductDetailResponse,
-    ProductImageCreate,
     ProductImageResponse,
     ProductImageUpdate,
     ProductResponse,

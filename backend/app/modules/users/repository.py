@@ -1,19 +1,21 @@
-from sqlalchemy import select, func, or_
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.modules.users.models import User
+
 
 class UserRepository:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
     async def get_all(
-            self,
-            page: int = 1,
-            limit: int = 10,
-            q: str | None = None,
-            sort_by: str | None = None,
-            order: str | None = None,
-            is_active: bool | None = True,
+        self,
+        page: int = 1,
+        limit: int = 10,
+        q: str | None = None,
+        sort_by: str | None = None,
+        order: str | None = None,
+        is_active: bool | None = True,
     ) -> tuple[list[User], int]:
         query = select(User)
         count_query = select(func.count()).select_from(User)
@@ -56,7 +58,7 @@ class UserRepository:
         query = query.offset((page - 1) * limit).limit(limit)
         result = await self.session.execute(query)
         return list(result.scalars().all()), total
-    
+
     async def get_by_id(self, user_id: int) -> User | None:
         query = select(User).where(User.id == user_id)
         result = await self.session.execute(query)
@@ -81,5 +83,3 @@ class UserRepository:
     async def delete(self, user: User) -> None:
         user.is_active = False
         await self.session.flush()
-
-    

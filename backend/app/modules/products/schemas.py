@@ -87,7 +87,6 @@ class ProductResponse(ProductBase):
     model_config = ConfigDict(from_attributes=True)
 
 
-
 class ProductVariantBase(BaseModel):
     sku: str = Field(min_length=1, max_length=100)
     price: Decimal = Field(
@@ -156,7 +155,6 @@ class ProductVariantResponse(ProductVariantBase):
     model_config = ConfigDict(from_attributes=True)
 
 
-
 class ProductImageBase(BaseModel):
     image_url: str = Field(min_length=1)
     imagekit_file_id: str = Field(min_length=1, max_length=255)
@@ -169,11 +167,7 @@ class ProductImageBase(BaseModel):
         value = value.strip()
         parsed = urlparse(value)
 
-        if (
-            parsed.scheme not in {"http", "https"}
-            or not parsed.netloc
-            or not parsed.hostname
-        ):
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc or not parsed.hostname:
             raise ValueError("A valid HTTP or HTTPS URL is required.")
 
         return value
@@ -217,11 +211,7 @@ class ProductImageUpdate(BaseModel):
         value = value.strip()
         parsed = urlparse(value)
 
-        if (
-            parsed.scheme not in {"http", "https"}
-            or not parsed.netloc
-            or not parsed.hostname
-        ):
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc or not parsed.hostname:
             raise ValueError("A valid HTTP or HTTPS URL is required.")
 
         return value

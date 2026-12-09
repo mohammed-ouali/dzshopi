@@ -7,9 +7,7 @@ class DomainException(Exception):
     default_message = "A domain error occurred."
 
     def __init__(self, message: str | None = None) -> None:
-        self.message = (
-            message if message is not None else self.default_message
-        )
+        self.message = message if message is not None else self.default_message
         super().__init__(self.message)
 
 

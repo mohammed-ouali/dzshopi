@@ -37,9 +37,7 @@ def get_product_image_repository(
 
 def get_product_service(
     product_repo: ProductRepository = Depends(get_product_repository),
-    variant_repo: ProductVariantRepository = Depends(
-        get_product_variant_repository
-    ),
+    variant_repo: ProductVariantRepository = Depends(get_product_variant_repository),
     image_repo: ProductImageRepository = Depends(get_product_image_repository),
     category_repo: CategoryRepository = Depends(get_category_repository),
     storage_service: ImageKitStorage = Depends(get_storage),
@@ -51,4 +49,3 @@ def get_product_service(
         category_repo=category_repo,
         storage=storage_service,
     )
-

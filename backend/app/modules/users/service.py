@@ -1,22 +1,23 @@
-from app.shared.pagination import PaginatedResponse
 from app.core.security import get_password_hash
+from app.modules.users.exceptions import EmailAlreadyExists, UserNotFound
 from app.modules.users.models import User
-from app.modules.users.schemas import UserCreate, UserUpdate, UserResponse
-from app.modules.users.exceptions import UserNotFound, EmailAlreadyExists
 from app.modules.users.repository import UserRepository
+from app.modules.users.schemas import UserCreate, UserResponse, UserUpdate
+from app.shared.pagination import PaginatedResponse
+
 
 class UserService:
     def __init__(self, repository: UserRepository) -> None:
         self.repository = repository
 
     async def get_all_users(
-            self,
-            page: int = 1,
-            limit: int = 10,
-            q: str | None = None,
-            sort_by: str | None = None,
-            order: str | None = None,
-            is_active: bool | None = True,
+        self,
+        page: int = 1,
+        limit: int = 10,
+        q: str | None = None,
+        sort_by: str | None = None,
+        order: str | None = None,
+        is_active: bool | None = True,
     ) -> PaginatedResponse[UserResponse]:
         items, total = await self.repository.get_all(
             page=page,
@@ -27,12 +28,7 @@ class UserService:
             is_active=is_active,
         )
 
-        return PaginatedResponse[UserResponse](
-            items=items,
-            total=total,
-            page=page,
-            limit=limit
-        )
+        return PaginatedResponse[UserResponse](items=items, total=total, page=page, limit=limit)
 
     async def get_user_by_id(self, user_id: int) -> UserResponse:
         user = await self.repository.get_by_id(user_id)
@@ -49,7 +45,7 @@ class UserService:
             last_name=user_create.last_name,
             email=user_create.email,
             password_hash=get_password_hash(user_create.password),
-            is_active=True
+            is_active=True,
         )
         created_user = await self.repository.create(user)
         await self.repository.session.commit()
