@@ -1,3 +1,4 @@
+import app.core.models
 from fastapi import FastAPI, HTTPException, status
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy import text

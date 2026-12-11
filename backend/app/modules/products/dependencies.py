@@ -43,9 +43,9 @@ def get_product_service(
     storage_service: ImageKitStorage = Depends(get_storage),
 ) -> ProductService:
     return ProductService(
-        product_repo=product_repo,
-        variant_repo=variant_repo,
-        image_repo=image_repo,
-        category_repo=category_repo,
+        product_repository=product_repo,
+        variant_repository=variant_repo,
+        image_repository=image_repo,
+        category_repository=category_repo,
         storage=storage_service,
     )
