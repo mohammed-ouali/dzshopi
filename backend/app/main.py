@@ -1,8 +1,8 @@
-import app.core.models
 from fastapi import FastAPI, HTTPException, status
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy import text
 
+import app.core.models
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.database import engine

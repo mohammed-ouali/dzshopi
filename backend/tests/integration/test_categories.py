@@ -1,6 +1,9 @@
 import pytest
 from httpx import AsyncClient
 
+from app.modules.categories.schemas import CategoryResponse
+from tests.helpers import assert_problem_details
+
 BASE_URL = "/api/v1/categories"
 
 
@@ -11,142 +14,174 @@ async def test_create_category(client: AsyncClient):
         json={"name": "  Electronics  ", "description": "  Phones and laptops  "},
     )
     assert response.status_code == 201
-    data = response.json()
-    assert data["name"] == "Electronics"
-    assert data["description"] == "Phones and laptops"
-    assert data["is_active"] is True
-    assert isinstance(data["id"], int)
-    assert "created_at" in data
-    assert "updated_at" in data
+    category = CategoryResponse.model_validate(response.json())
+    assert category.name == "Electronics"
+    assert category.description == "Phones and laptops"
+    assert category.is_active is True
+
+    blank_desc = await client.post(
+        BASE_URL,
+        json={"name": "Accessories", "description": "   "},
+    )
+    assert blank_desc.status_code == 201
+    assert CategoryResponse.model_validate(blank_desc.json()).description is None
 
 
 @pytest.mark.asyncio
-async def test_create_category_duplicate_name_returns_409(client: AsyncClient):
-    first = await client.post(BASE_URL, json={"name": "Clothing"})
-    assert first.status_code == 201
+async def test_create_category_duplicate_name_returns_409(client: AsyncClient, create_category):
+    await create_category(name="Clothing")
 
     duplicate = await client.post(BASE_URL, json={"name": "Clothing"})
-    assert duplicate.status_code == 409
-    assert duplicate.headers["content-type"] == "application/problem+json"
+    assert_problem_details(
+        duplicate,
+        status_code=409,
+        title="Category Name Conflict",
+        instance=BASE_URL,
+        has_invalid_params=False,
+    )
 
 
 @pytest.mark.asyncio
 async def test_create_category_invalid_payload_returns_422(client: AsyncClient):
     response = await client.post(BASE_URL, json={"name": "   "})
-    assert response.status_code == 422
+    assert_problem_details(
+        response,
+        status_code=422,
+        title="Validation Error",
+        instance=BASE_URL,
+        has_invalid_params=True,
+    )
 
 
 @pytest.mark.asyncio
-async def test_list_categories_and_filter_by_is_active(client: AsyncClient):
-    await client.post(BASE_URL, json={"name": "Active Cat", "is_active": True})
-    await client.post(BASE_URL, json={"name": "Inactive Cat", "is_active": False})
+async def test_list_categories_and_filter_by_is_active(client: AsyncClient, create_category):
+    await create_category(name="Active Cat", is_active=True)
+    await create_category(name="Inactive Cat", is_active=False)
 
     all_resp = await client.get(BASE_URL)
     assert all_resp.status_code == 200
-    assert len(all_resp.json()) == 2
+    all_items = [CategoryResponse.model_validate(item) for item in all_resp.json()]
+    assert len(all_items) == 2
 
     active_resp = await client.get(BASE_URL, params={"is_active": True})
     assert active_resp.status_code == 200
-    active_items = active_resp.json()
+    active_items = [CategoryResponse.model_validate(item) for item in active_resp.json()]
     assert len(active_items) == 1
-    assert active_items[0]["name"] == "Active Cat"
+    assert active_items[0].name == "Active Cat"
 
     inactive_resp = await client.get(BASE_URL, params={"is_active": False})
     assert inactive_resp.status_code == 200
-    inactive_items = inactive_resp.json()
+    inactive_items = [CategoryResponse.model_validate(item) for item in inactive_resp.json()]
     assert len(inactive_items) == 1
-    assert inactive_items[0]["name"] == "Inactive Cat"
+    assert inactive_items[0].name == "Inactive Cat"
+
+    bad_query = await client.get(BASE_URL, params={"is_active": "not-a-bool"})
+    assert_problem_details(
+        bad_query,
+        status_code=422,
+        title="Validation Error",
+        instance=BASE_URL,
+        has_invalid_params=True,
+    )
 
 
 @pytest.mark.asyncio
-async def test_get_category_by_id(client: AsyncClient):
-    created = await client.post(
-        BASE_URL,
-        json={"name": "Books", "description": "Fiction and non-fiction"},
-    )
-    category_id = created.json()["id"]
+async def test_get_category_by_id_and_404(client: AsyncClient, create_category):
+    created = await create_category(name="Books", description="Fiction and non-fiction")
 
-    response = await client.get(f"{BASE_URL}/{category_id}")
+    response = await client.get(f"{BASE_URL}/{created.id}")
     assert response.status_code == 200
-    data = response.json()
-    assert data["id"] == category_id
-    assert data["name"] == "Books"
-    assert data["description"] == "Fiction and non-fiction"
+    fetched = CategoryResponse.model_validate(response.json())
+    assert fetched.id == created.id
+    assert fetched.name == "Books"
+    assert fetched.description == "Fiction and non-fiction"
 
-
-@pytest.mark.asyncio
-async def test_get_nonexistent_category_returns_404(client: AsyncClient):
-    response = await client.get(f"{BASE_URL}/999999")
-    assert response.status_code == 404
-
-
-@pytest.mark.asyncio
-async def test_update_category(client: AsyncClient):
-    created = await client.post(
-        BASE_URL,
-        json={"name": "Home", "description": "Old description"},
+    missing = await client.get(f"{BASE_URL}/999999")
+    assert_problem_details(
+        missing,
+        status_code=404,
+        title="Category Not Found",
+        instance=f"{BASE_URL}/999999",
+        has_invalid_params=False,
     )
-    category_id = created.json()["id"]
+
+
+@pytest.mark.asyncio
+async def test_update_category(client: AsyncClient, create_category):
+    created = await create_category(name="Home", description="Old description")
 
     response = await client.patch(
-        f"{BASE_URL}/{category_id}",
-        json={"name": "Home & Kitchen", "description": "New description"},
+        f"{BASE_URL}/{created.id}",
+        json={"name": "  Home & Kitchen  ", "description": "New description"},
     )
     assert response.status_code == 200
-    data = response.json()
-    assert data["name"] == "Home & Kitchen"
-    assert data["description"] == "New description"
+    updated = CategoryResponse.model_validate(response.json())
+    assert updated.name == "Home & Kitchen"
+    assert updated.description == "New description"
 
-
-@pytest.mark.asyncio
-async def test_update_category_duplicate_name_returns_409(client: AsyncClient):
-    await client.post(BASE_URL, json={"name": "Sports"})
-    second = await client.post(BASE_URL, json={"name": "Outdoors"})
-    second_id = second.json()["id"]
-
-    response = await client.patch(
-        f"{BASE_URL}/{second_id}",
-        json={"name": "Sports"},
+    clear_desc = await client.patch(
+        f"{BASE_URL}/{created.id}",
+        json={"description": None},
     )
-    assert response.status_code == 409
+    assert clear_desc.status_code == 200
+    assert CategoryResponse.model_validate(clear_desc.json()).description is None
 
 
 @pytest.mark.asyncio
-async def test_update_category_empty_or_null_non_nullable_returns_422(client: AsyncClient):
-    created = await client.post(BASE_URL, json={"name": "Toys"})
-    category_id = created.json()["id"]
+async def test_update_category_errors(client: AsyncClient, create_category):
+    await create_category(name="Sports")
+    second = await create_category(name="Outdoors")
+    url = f"{BASE_URL}/{second.id}"
 
-    empty_resp = await client.patch(f"{BASE_URL}/{category_id}", json={})
-    assert empty_resp.status_code == 422
+    dup_resp = await client.patch(url, json={"name": "Sports"})
+    assert_problem_details(
+        dup_resp,
+        status_code=409,
+        title="Category Name Conflict",
+        instance=url,
+        has_invalid_params=False,
+    )
 
-    null_name_resp = await client.patch(f"{BASE_URL}/{category_id}", json={"name": None})
-    assert null_name_resp.status_code == 422
+    for payload in ({}, {"name": None}, {"name": "   "}, {"is_active": None}):
+        bad_resp = await client.patch(url, json=payload)
+        assert_problem_details(
+            bad_resp,
+            status_code=422,
+            title="Validation Error",
+            instance=url,
+            has_invalid_params=True,
+        )
+
+    missing_resp = await client.patch(f"{BASE_URL}/999999", json={"name": "Ghost"})
+    assert_problem_details(
+        missing_resp,
+        status_code=404,
+        title="Category Not Found",
+        instance=f"{BASE_URL}/999999",
+        has_invalid_params=False,
+    )
 
 
 @pytest.mark.asyncio
-async def test_update_nonexistent_category_returns_404(client: AsyncClient):
-    response = await client.patch(f"{BASE_URL}/999999", json={"name": "Ghost"})
-    assert response.status_code == 404
+async def test_delete_category_soft_deletes_and_404(client: AsyncClient, create_category):
+    created = await create_category(name="Beauty")
 
-
-@pytest.mark.asyncio
-async def test_delete_category_soft_deletes(client: AsyncClient):
-    created = await client.post(BASE_URL, json={"name": "Beauty"})
-    category_id = created.json()["id"]
-
-    delete_resp = await client.delete(f"{BASE_URL}/{category_id}")
+    delete_resp = await client.delete(f"{BASE_URL}/{created.id}")
     assert delete_resp.status_code == 204
 
     active_resp = await client.get(BASE_URL, params={"is_active": True})
     assert active_resp.status_code == 200
-    assert all(item["id"] != category_id for item in active_resp.json())
+    assert all(item["id"] != created.id for item in active_resp.json())
 
     inactive_resp = await client.get(BASE_URL, params={"is_active": False})
     assert inactive_resp.status_code == 200
-    assert any(item["id"] == category_id for item in inactive_resp.json())
+    assert any(item["id"] == created.id for item in inactive_resp.json())
 
-
-@pytest.mark.asyncio
-async def test_delete_nonexistent_category_returns_404(client: AsyncClient):
-    response = await client.delete(f"{BASE_URL}/999999")
-    assert response.status_code == 404
+    missing = await client.delete(f"{BASE_URL}/999999")
+    assert_problem_details(
+        missing,
+        status_code=404,
+        title="Category Not Found",
+        instance=f"{BASE_URL}/999999",
+        has_invalid_params=False,
+    )
