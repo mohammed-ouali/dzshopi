@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { selectCategory } from "../src/redux/slace/Product";
+import { addToCart as addItemToCart } from "../src/redux/slace/Cart";
+import { showToast } from "../src/utils/toast";
 import {
   Heart,
   ShoppingCart,
@@ -71,7 +73,13 @@ export default function Wishlist() {
   };
 
   const addToCart = (product) => {
-    // Connect this function to your Redux cart action.
+    if (!product?.inStock) {
+      showToast(`${product?.name || "Product"} is out of stock.`, "error");
+      return;
+    }
+
+    dispatch(addItemToCart(product));
+    showToast(`${product.name} added to cart!`, "success");
     setCartMessage(`${product.name} added to cart!`);
 
     setTimeout(() => {

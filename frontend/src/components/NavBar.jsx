@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
 import { selectCategory } from "../redux/slace/Product";
+import { selectCartCount } from "../redux/slace/Cart";
 
 const MAX_SEARCH_RESULTS = 8;
 
@@ -108,7 +109,7 @@ function SearchResultsDropdown({
 }
 
 
-export default function Navbar({ cartCount = 0 }) {
+export default function Navbar() {
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -121,6 +122,8 @@ export default function Navbar({ cartCount = 0 }) {
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
+
+  const cartCount = useSelector(selectCartCount);
 
   const rawCategories = useSelector((state) => state?.Category?.categorys);
   const categories = Array.isArray(rawCategories) ? rawCategories : [];
