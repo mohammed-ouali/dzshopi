@@ -1,10 +1,14 @@
-import { configureStore } from '@reduxjs/toolkit';
-import CategoryReducer from './slace/Category.js';
-import ProductReducer from './slace/Product.js';
+
+import { configureStore } from "@reduxjs/toolkit";
+
+import CartReducer from "./slace/Cart";
+import ProductReducer from "./slace/Product";
+import CategoryReducer from "./slace/Category";
 
 export const store = configureStore({
   reducer: {
-    Category: CategoryReducer,
+    Cart: CartReducer,
     Product: ProductReducer,
+    Category: CategoryReducer,
   },
 });

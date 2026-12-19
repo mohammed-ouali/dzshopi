@@ -3,6 +3,8 @@ import { ShoppingCart, Heart } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { selectCategory } from "../redux/slace/Product";
+import { addToCart } from "../redux/slace/Cart";
+import { showToast } from "../utils/toast";
 
 const ProductCard = ({ offer }) => {
   const navigate = useNavigate();
@@ -11,7 +13,13 @@ const ProductCard = ({ offer }) => {
   if (!offer) return null;
 
   const productId = offer._id ?? offer.id;
-  const productUrl = productId !== undefined && productId !== null ? `/product/${productId}` : null;
+  const hasProductId =
+    productId !== undefined &&
+    productId !== null &&
+    String(productId).trim() !== "";
+  const productUrl = hasProductId
+    ? `/product/${encodeURIComponent(String(productId).trim())}`
+    : null;
 
   const handleCardClick = (e) => {
     if (!productUrl) return;
@@ -24,6 +32,25 @@ const ProductCard = ({ offer }) => {
     if (!offer.category) return;
     dispatch(selectCategory(offer.category));
     navigate("/products", { state: { selectedCategory: offer.category } });
+  };
+
+  const handleAddToCart = (e) => {
+    e.stopPropagation();
+    const stockValue =
+      offer.stock ?? offer.countInStock ?? offer.quantityInStock;
+    const isOutOfStock =
+      stockValue !== undefined &&
+      stockValue !== null &&
+      Number.isFinite(Number(stockValue)) &&
+      Number(stockValue) <= 0;
+
+    if (isOutOfStock) {
+      showToast(`${offer.name || "Product"} is out of stock.`, "error");
+      return;
+    }
+
+    dispatch(addToCart(offer));
+    showToast(`${offer.name || "Product"} added to cart!`, "success");
   };
 
   return (
@@ -102,7 +129,7 @@ const ProductCard = ({ offer }) => {
 
         <button
           type="button"
-          onClick={(e) => e.stopPropagation()}
+          onClick={handleAddToCart}
           className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0B2E26] py-2.5 text-xs font-bold text-white transition hover:bg-emerald-600 sm:py-3 sm:text-sm"
         >
           <ShoppingCart size={16} />
