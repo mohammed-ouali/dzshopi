@@ -20,7 +20,6 @@ from app.modules.products.schemas import ProductResponse
 from app.modules.reviews.models import Review  # noqa: F401
 from app.modules.users.models import User  # noqa: F401
 from app.modules.users.schemas import UserResponse
-from app.modules.wishlists.models import Wishlist, WishlistItem  # noqa: F401
 from tests.helpers import user_payload
 
 TEST_DB_URL = os.getenv(

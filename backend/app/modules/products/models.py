@@ -76,11 +76,6 @@ class Product(TimestampMixin, Base):
         back_populates="product",
     )
 
-    wishlist_items: Mapped[list["WishlistItem"]] = relationship(
-        "WishlistItem",
-        back_populates="product",
-    )
-
 
 class ProductVariant(TimestampMixin, Base):
     __tablename__ = "product_variants"
