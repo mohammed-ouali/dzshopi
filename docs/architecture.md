@@ -74,7 +74,6 @@ flowchart TB
             OrderRouter[Orders Router]
             CartRouter[Carts Router]
             ReviewRouter[Reviews Router]
-            WishlistRouter[Wishlists Router]
             AuthRouter[Auth Router]
         end
 
@@ -85,7 +84,6 @@ flowchart TB
             OrderRouter --> OrderService[Order Service]
             CartRouter --> CartService[Cart Service]
             ReviewRouter --> ReviewService[Review Service]
-            WishlistRouter --> WishlistService[Wishlist Service]
             AuthRouter --> AuthService[Auth Service]
 
             ProductService --> ProductRepository[Product Repository]
@@ -94,7 +92,6 @@ flowchart TB
             OrderService --> OrderRepository[Order Repository]
             CartService --> CartRepository[Cart Repository]
             ReviewService --> ReviewRepository[Review Repository]
-            WishlistService --> WishlistRepository[Wishlist Repository]
             AuthService --> UserRepository
         end
     end
@@ -105,7 +102,6 @@ flowchart TB
     OrderRepository --> PostgreSQL
     CartRepository --> PostgreSQL
     ReviewRepository --> PostgreSQL
-    WishlistRepository --> PostgreSQL
 
     subgraph SharedServices[Shared Infrastructure]
         Cache[Cache Service]
