@@ -99,10 +99,7 @@ class ProductService:
         product = await self.get_product(product_id)
         update_data = data.model_dump(exclude_unset=True)
 
-        if (
-            "category_id" in update_data
-            and update_data["category_id"] != product.category_id
-        ):
+        if "category_id" in update_data and update_data["category_id"] != product.category_id:
             await self._ensure_active_category(update_data["category_id"])
 
         for field, value in update_data.items():

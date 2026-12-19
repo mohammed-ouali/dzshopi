@@ -6,9 +6,7 @@ T = TypeVar("T")
 
 
 class PaginatedResponse(BaseModel, Generic[T]):
-    items: list[T] = Field(
-        description="Items on the current page."
-    )
+    items: list[T] = Field(description="Items on the current page.")
     total: int = Field(
         ge=0,
         description="Total number of matching items across all pages.",

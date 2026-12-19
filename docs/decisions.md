@@ -32,7 +32,7 @@
 - **Order Retention:** Orders are preserved as historical records rather than deleted.
 - **Disposable Data:** Cart and wishlist contents may be deleted when appropriate.
 - **Image Storage — ImageKit.io:** Product image files are stored externally; the database stores their URLs and ImageKit file IDs.
-- **Image Upload:** The frontend uploads directly to ImageKit, while the backend receives and manages image metadata.
+- **Image Upload:** Product images are uploaded through the backend (`POST /products/{product_id}/images`), which stores files in ImageKit and persists metadata in PostgreSQL.
 - **No Wilaya Table:** Wilaya and delivery-office information are stored as order attributes rather than introducing a separate geographic table.
 
 ## 4. API Design

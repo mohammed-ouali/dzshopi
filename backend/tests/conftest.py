@@ -12,12 +12,16 @@ from app.main import app
 # Ensure all models are registered with Base.metadata
 from app.modules.carts.models import Cart, CartItem  # noqa: F401
 from app.modules.categories.models import Category  # noqa: F401
+from app.modules.categories.schemas import CategoryResponse
 from app.modules.orders.models import Order, OrderItem  # noqa: F401
 from app.modules.products.dependencies import get_storage
 from app.modules.products.models import Product, ProductImage, ProductVariant  # noqa: F401
+from app.modules.products.schemas import ProductResponse
 from app.modules.reviews.models import Review  # noqa: F401
 from app.modules.users.models import User  # noqa: F401
+from app.modules.users.schemas import UserResponse
 from app.modules.wishlists.models import Wishlist, WishlistItem  # noqa: F401
+from tests.helpers import user_payload
 
 TEST_DB_URL = os.getenv(
     "TEST_DATABASE_URL",
@@ -96,3 +100,70 @@ async def client(
         yield ac
 
     app.dependency_overrides.clear()
+
+
+@pytest_asyncio.fixture
+async def create_user(client: AsyncClient):
+    async def _create_user(
+        email: str = "john@example.com",
+        password: str = "Password123!",
+        first_name: str = "John",
+        last_name: str = "Doe",
+    ) -> UserResponse:
+        resp = await client.post(
+            "/api/v1/users",
+            json=user_payload(
+                email=email,
+                password=password,
+                first_name=first_name,
+                last_name=last_name,
+            ),
+        )
+        assert resp.status_code == 201
+        return UserResponse.model_validate(resp.json())
+
+    return _create_user
+
+
+@pytest_asyncio.fixture
+async def create_category(client: AsyncClient):
+    async def _create_category(
+        name: str = "Electronics",
+        description: str | None = None,
+        is_active: bool = True,
+    ) -> CategoryResponse:
+        resp = await client.post(
+            "/api/v1/categories",
+            json={
+                "name": name,
+                "description": description,
+                "is_active": is_active,
+            },
+        )
+        assert resp.status_code == 201
+        return CategoryResponse.model_validate(resp.json())
+
+    return _create_category
+
+
+@pytest_asyncio.fixture
+async def create_product(client: AsyncClient):
+    async def _create_product(
+        category_id: int,
+        name: str = "Phone 1",
+        description: str | None = "A sleek smartphone.",
+        is_active: bool = True,
+    ) -> ProductResponse:
+        resp = await client.post(
+            "/api/v1/products",
+            json={
+                "name": name,
+                "category_id": category_id,
+                "description": description,
+                "is_active": is_active,
+            },
+        )
+        assert resp.status_code == 201
+        return ProductResponse.model_validate(resp.json())
+
+    return _create_product

@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException, status
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy import text
 
+import app.core.models
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.database import engine
@@ -23,8 +24,9 @@ app = FastAPI(
         "customer-specific features."
     ),
     version="0.1.0",
-    debug=settings.debug
+    debug=settings.debug,
 )
+
 
 @app.get(
     "/health/live",
@@ -53,6 +55,7 @@ async def check_readiness():
         )
 
     return {"status": "ready"}
+
 
 app.add_exception_handler(DomainException, domain_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)

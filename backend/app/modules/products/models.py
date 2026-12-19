@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from decimal import Decimal
 
@@ -25,9 +24,7 @@ from app.shared.model_mixins import TimestampMixin
 class Product(TimestampMixin, Base):
     __tablename__ = "products"
 
-    __table_args__ = (
-        Index("ix_products_category_id", "category_id"),
-    )
+    __table_args__ = (Index("ix_products_category_id", "category_id"),)
 
     id: Mapped[int] = mapped_column(
         Integer,

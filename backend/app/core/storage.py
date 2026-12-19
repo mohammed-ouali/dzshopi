@@ -22,6 +22,7 @@ class ImageKitStorage:
         Uploads file bytes to ImageKit off the main event loop.
         Returns a tuple of (image_url, imagekit_file_id).
         """
+
         def _upload() -> tuple[str, str]:
             try:
                 response = self.client.files.upload(
@@ -41,6 +42,7 @@ class ImageKitStorage:
         """
         Deletes a file from ImageKit by file_id off the main event loop.
         """
+
         def _delete() -> None:
             try:
                 self.client.files.delete(file_id=file_id)

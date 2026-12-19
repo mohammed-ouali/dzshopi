@@ -70,11 +70,7 @@ class ProductRepository:
         else:
             query = query.order_by(sort_col.asc())
 
-        query = (
-            query.options(selectinload(Product.images))
-            .offset((page - 1) * limit)
-            .limit(limit)
-        )
+        query = query.options(selectinload(Product.images)).offset((page - 1) * limit).limit(limit)
         result = await self.session.execute(query)
         return list(result.scalars().all()), total
 
@@ -128,9 +124,7 @@ class ProductVariantRepository:
         if is_active is not None:
             filters.append(ProductVariant.is_active == is_active)
 
-        count_query = (
-            select(func.count()).select_from(ProductVariant).where(*filters)
-        )
+        count_query = select(func.count()).select_from(ProductVariant).where(*filters)
         total_result = await self.session.execute(count_query)
         total = total_result.scalar_one()
 
@@ -179,9 +173,7 @@ class ProductImageRepository:
         return result.scalar_one_or_none()
 
     async def get_by_file_id(self, imagekit_file_id: str) -> ProductImage | None:
-        query = select(ProductImage).where(
-            ProductImage.imagekit_file_id == imagekit_file_id
-        )
+        query = select(ProductImage).where(ProductImage.imagekit_file_id == imagekit_file_id)
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 
