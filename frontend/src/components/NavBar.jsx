@@ -16,9 +16,11 @@ import {
   Package,
   Heart,
 } from "lucide-react";
+
 import { useSelector, useDispatch } from "react-redux";
 import { selectCategory } from "../redux/slace/Product";
 import { selectCartCount } from "../redux/slace/Cart";
+import { getCategories } from "../redux/slace/Category";
 
 const MAX_SEARCH_RESULTS = 8;
 
@@ -51,12 +53,17 @@ function SearchResultsDropdown({
               <ul className="max-h-72 divide-y divide-gray-100 overflow-y-auto sm:max-h-80">
                 {results.map((product) => {
                   const productId = product._id ?? product.id;
-                  const productName = product.name || product.title || "Product";
+                  const productName =
+                    product.name || product.title || "Product";
+
                   const productImage =
                     product.image ||
                     product.images?.[0] ||
                     "https://placehold.co/100";
-                  const formattedPrice = `${Number(product.price ?? 0).toLocaleString("en-US")} DA`;
+
+                  const formattedPrice = `${Number(
+                    product.price ?? 0
+                  ).toLocaleString("en-US")} DA`;
 
                   return (
                     <li key={productId}>
@@ -75,9 +82,11 @@ function SearchResultsDropdown({
                           <p className="truncate text-sm font-semibold text-gray-800 transition group-hover:text-[#00A86B]">
                             {productName}
                           </p>
+
                           {product.category && (
                             <p className="truncate text-xs text-gray-400">
-                              {product.category?.name || product.category}
+                              {product.category?.name ||
+                                product.category}
                             </p>
                           )}
                         </div>
@@ -94,9 +103,11 @@ function SearchResultsDropdown({
           ) : (
             <div className="px-4 py-6 text-center">
               <Search size={22} className="mx-auto text-gray-300" />
+
               <p className="mt-2 text-sm font-semibold text-gray-700">
                 No products found
               </p>
+
               <p className="mt-1 text-xs text-gray-400">
                 Try searching with a different product name.
               </p>
@@ -107,7 +118,6 @@ function SearchResultsDropdown({
     </AnimatePresence>
   );
 }
-
 
 export default function Navbar() {
   const [search, setSearch] = useState("");
@@ -123,16 +133,34 @@ export default function Navbar() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
+  // Cart
   const cartCount = useSelector(selectCartCount);
 
-  const rawCategories = useSelector((state) => state?.Category?.categorys);
-  const categories = Array.isArray(rawCategories) ? rawCategories : [];
+  // Categories from Backend
+  const {
+    categorys,
+    loading: categoriesLoading,
+    error: categoriesError,
+  } = useSelector((state) => state.Category);
 
-  const rawProducts = useSelector((state) => state?.Product?.Allproducts);
+  const categories = Array.isArray(categorys)
+    ? categorys
+    : [];
+
+  // Products
+  const rawProducts = useSelector(
+    (state) => state.Product?.Allproducts
+  );
+
   const products = useMemo(
     () => (Array.isArray(rawProducts) ? rawProducts : []),
     [rawProducts]
   );
+
+  // Fetch categories
+  useEffect(() => {
+    dispatch(getCategories());
+  }, [dispatch]);
 
   const trimmedSearch = search.trim();
   const normalizedQuery = trimmedSearch.toLowerCase();
@@ -147,19 +175,30 @@ export default function Navbar() {
           .includes(normalizedQuery)
       )
       .sort((a, b) => {
-        const nameA = String(a?.name ?? a?.title ?? "").toLowerCase();
-        const nameB = String(b?.name ?? b?.title ?? "").toLowerCase();
+        const nameA = String(
+          a?.name ?? a?.title ?? ""
+        ).toLowerCase();
+
+        const nameB = String(
+          b?.name ?? b?.title ?? ""
+        ).toLowerCase();
+
         const aStarts = nameA.startsWith(normalizedQuery);
         const bStarts = nameB.startsWith(normalizedQuery);
 
         if (aStarts !== bStarts) return aStarts ? -1 : 1;
+
         return nameA.localeCompare(nameB);
       });
   }, [products, normalizedQuery]);
 
-  const visibleSearchResults = matchingProducts.slice(0, MAX_SEARCH_RESULTS);
-  const showSearchDropdown = searchOpen && trimmedSearch.length > 0;
+  const visibleSearchResults = matchingProducts.slice(
+    0,
+    MAX_SEARCH_RESULTS
+  );
 
+  const showSearchDropdown =
+    searchOpen && trimmedSearch.length > 0;
 
   // Close dropdowns when clicking outside or pressing Escape
   useEffect(() => {
@@ -176,6 +215,7 @@ export default function Navbar() {
 
       const clickedDesktopSearch =
         desktopSearchRef.current?.contains(event.target);
+
       const clickedMobileSearch =
         mobileSearchRef.current?.contains(event.target);
 
@@ -208,14 +248,12 @@ export default function Navbar() {
     { label: "Contact Us", href: "/contact" },
   ];
 
-  // Clear dropdown and mobile menu after selecting a product
   function handleSelectProduct() {
     setSearch("");
     setSearchOpen(false);
     setMobileOpen(false);
   }
 
-  // Search
   function handleSearch(e) {
     e.preventDefault();
 
@@ -225,7 +263,9 @@ export default function Navbar() {
     }
 
     if (matchingProducts.length === 1) {
-      const onlyProductId = matchingProducts[0]._id ?? matchingProducts[0].id;
+      const onlyProductId =
+        matchingProducts[0]._id ?? matchingProducts[0].id;
+
       if (onlyProductId !== undefined && onlyProductId !== null) {
         handleSelectProduct();
         navigate(`/product/${onlyProductId}`);
@@ -236,25 +276,64 @@ export default function Navbar() {
     setSearchOpen(true);
   }
 
-  // Select category and close menus
   function handleCategorySelect(categoryName) {
     dispatch(selectCategory(categoryName));
+
     setCategoriesOpen(false);
     setMobileOpen(false);
     setSearchOpen(false);
   }
 
-  // Close mobile menu
   function closeMobileMenu() {
     setMobileOpen(false);
     setCategoriesOpen(false);
     setSearchOpen(false);
   }
 
+  // Reusable categories list for Desktop and Mobile
+  const renderCategories = () => {
+    if (categoriesLoading) {
+      return (
+        <p className="px-3 py-3 text-sm text-gray-400">
+          Loading categories...
+        </p>
+      );
+    }
+
+    if (categoriesError) {
+      return (
+        <p className="px-3 py-3 text-sm text-red-500">
+          {typeof categoriesError === "string"
+            ? categoriesError
+            : "Failed to load categories."}
+        </p>
+      );
+    }
+
+    if (categories.length === 0) {
+      return (
+        <p className="px-3 py-3 text-sm text-gray-400">
+          No categories available.
+        </p>
+      );
+    }
+
+    return categories.map((category) => (
+      <Link
+        key={category.id ?? category._id}
+        to="/products"
+        state={{ selectedCategory: category.name }}
+        onClick={() => handleCategorySelect(category.name)}
+        className="block cursor-pointer rounded-lg px-3 py-2.5 text-sm text-gray-700 transition hover:bg-emerald-50 hover:text-[#008F5B]"
+      >
+        {category.name}
+      </Link>
+    ));
+  };
+
   return (
     <header className="sticky top-0 z-50 w-full bg-white shadow-sm">
 
-      {/* Top announcement */}
       <WilcomBaner />
 
       {/* Main navbar */}
@@ -270,7 +349,10 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop search */}
-        <div ref={desktopSearchRef} className="relative hidden flex-1 md:block">
+        <div
+          ref={desktopSearchRef}
+          className="relative hidden flex-1 md:block"
+        >
           <form onSubmit={handleSearch}>
             <div className="flex items-center rounded-xl border border-gray-200 bg-gray-50 focus-within:border-[#00A86B] focus-within:ring-2 focus-within:ring-[#00A86B]/15">
 
@@ -325,52 +407,46 @@ export default function Navbar() {
         {/* Actions */}
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-4">
 
-{/* My Account Dropdown */}
-<div className="relative hidden sm:block group">
+          {/* My Account Dropdown */}
+          <div className="relative hidden sm:block group">
+            <Link
+              to="/account"
+              className="flex cursor-pointer items-center gap-2 text-gray-700 transition hover:text-[#00A86B]"
+            >
+              <UserRound size={22} />
+              <ChevronDown
+                size={15}
+                className="transition-transform duration-300 group-hover:rotate-180"
+              />
+            </Link>
 
-  <Link
-    to="/account"
-    className="flex cursor-pointer items-center gap-2 text-gray-700 transition hover:text-[#00A86B]"
-  >
-    <UserRound size={22} />
+            <div className="invisible absolute right-0 top-full z-50 w-48 translate-y-2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+              <div className="overflow-hidden rounded-xl border border-gray-100 bg-white p-2 shadow-xl">
 
+                <Link
+                  to="/orders"
+                  className="block cursor-pointer rounded-lg px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-emerald-50 hover:text-[#00A86B]"
+                >
+                  My Orders
+                </Link>
 
-    <ChevronDown
-      size={15}
-      className="transition-transform duration-300 group-hover:rotate-180"
-    />
-  </Link>
+                <Link
+                  to="/login"
+                  className="block cursor-pointer rounded-lg px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-emerald-50 hover:text-[#00A86B]"
+                >
+                  Login
+                </Link>
 
-  {/* Dropdown Menu */}
-  <div className="invisible absolute right-0 top-full z-50 w-48 translate-y-2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+                <Link
+                  to="/settings"
+                  className="block cursor-pointer rounded-lg px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-emerald-50 hover:text-[#00A86B]"
+                >
+                  Settings
+                </Link>
 
-    <div className="overflow-hidden rounded-xl border border-gray-100 bg-white p-2 shadow-xl">
-
-      <Link
-        to="/orders"
-        className="block cursor-pointer rounded-lg px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-emerald-50 hover:text-[#00A86B]"
-      >
-        My Orders
-      </Link>
-
-      <Link
-        to="/login"
-        className="block cursor-pointer rounded-lg px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-emerald-50 hover:text-[#00A86B]"
-      >
-        Login
-      </Link>
-
-      <Link
-        to="/settings"
-        className="block cursor-pointer rounded-lg px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-emerald-50 hover:text-[#00A86B]"
-      >
-        Settings
-      </Link>
-
-    </div>
-  </div>
-
-</div>
+              </div>
+            </div>
+          </div>
 
           <Link
             to="/wishlist"
@@ -421,7 +497,6 @@ export default function Navbar() {
 
           {/* Categories dropdown */}
           <div className="relative" ref={categoriesRef}>
-
             <button
               type="button"
               onClick={() => setCategoriesOpen(!categoriesOpen)}
@@ -435,19 +510,7 @@ export default function Navbar() {
 
             {categoriesOpen && (
               <div className="absolute left-0 top-full z-50 w-60 rounded-xl border border-gray-100 bg-white p-2 shadow-xl">
-
-                {categories.map((category) => (
-                  <Link
-                    key={category.id}
-                    to="/products"
-                    state={{ selectedCategory: category.name }}
-                    className="block cursor-pointer rounded-lg px-3 py-2.5 text-sm text-gray-700 transition hover:bg-emerald-50 hover:text-[#008F5B]"
-                    onClick={() => handleCategorySelect(category.name)}
-                  >
-                    {category.name}
-                  </Link>
-                ))}
-
+                {renderCategories()}
               </div>
             )}
           </div>
@@ -471,7 +534,10 @@ export default function Navbar() {
         <div className="border-t border-gray-100 bg-white p-4 md:hidden">
 
           {/* Mobile search */}
-          <div ref={mobileSearchRef} className="relative mb-4">
+          <div
+            ref={mobileSearchRef}
+            className="relative mb-4"
+          >
             <form onSubmit={handleSearch} className="flex gap-2">
 
               <div className="flex min-w-0 flex-1 items-center rounded-xl border border-gray-200 focus-within:border-[#00A86B]">
@@ -526,7 +592,6 @@ export default function Navbar() {
 
           <div className="flex flex-col">
 
-            {/* Home */}
             <Link
               to="/"
               onClick={closeMobileMenu}
@@ -537,10 +602,10 @@ export default function Navbar() {
 
             {/* Mobile categories */}
             <div ref={mobileCategoriesRef}>
-
               <button
                 type="button"
                 onClick={() => setCategoriesOpen(!categoriesOpen)}
+                aria-expanded={categoriesOpen}
                 className="flex w-full cursor-pointer items-center justify-between border-b border-gray-100 py-3 text-left text-sm transition hover:text-[#00A86B]"
               >
                 All Categories
@@ -553,19 +618,11 @@ export default function Navbar() {
                 />
               </button>
 
-              {categoriesOpen &&
-                categories.map((category) => (
-                  <Link
-                    key={category.id}
-                    to="/products"
-                    state={{ selectedCategory: category.name }}
-                    className="block cursor-pointer py-2 pl-4 text-sm text-gray-600 transition hover:text-[#00A86B]"
-                    onClick={() => handleCategorySelect(category.name)}
-                  >
-                    {category.name}
-                  </Link>
-                ))}
-
+              {categoriesOpen && (
+                <div className="py-1">
+                  {renderCategories()}
+                </div>
+              )}
             </div>
 
             {/* Other links */}
