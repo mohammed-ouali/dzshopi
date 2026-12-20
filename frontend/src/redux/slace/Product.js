@@ -494,6 +494,20 @@ const productSlice = createSlice({
 
   reducers: {
     // Products page filters (independent)
+    selectCategory: (state, action) => {
+      const rawCategory = action.payload;
+      const category =
+        typeof rawCategory === "object"
+          ? rawCategory?.name || "All"
+          : rawCategory || "All";
+      const normalized = normalizeFilters({
+        ...DEFAULT_FILTERS,
+        category,
+      });
+      state.productsFilters = normalized;
+      state.FilteredProducts = applyProductFilters(state.Allproducts, normalized);
+    },
+
     filterProducts: (state, action) => {
       const normalized = normalizeFilters(action.payload);
       state.productsFilters = normalized;
@@ -538,6 +552,7 @@ const productSlice = createSlice({
 });
 
 export const {
+  selectCategory,
   filterProducts,
   resetFilters,
   filterBestDeals,

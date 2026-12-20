@@ -1,5 +1,8 @@
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { selectCategory } from "../redux/slace/Product";
 
 import logo from "../../assets/Logo.png";
 
@@ -11,20 +14,11 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-const categories = [
-  "Electronics",
-  "Computers & IT",
-  "Fashion & Clothing",
-  "Home & Kitchen",
-  "Beauty & Personal Care",
-  "Sports & Fitness",
-  "Food & Groceries",
-  "Baby & Kids",
-  "Jewelry & Watches",
-];
-
 const Footer = () => {
   const [showAllCategories, setShowAllCategories] = useState(false);
+  const dispatch = useDispatch();
+  const rawCategories = useSelector((state) => state?.Category?.categorys);
+  const categories = Array.isArray(rawCategories) ? rawCategories : [];
 
   return (
     <footer className="bg-[#011510] text-white">
@@ -75,11 +69,11 @@ const Footer = () => {
           {/* Brand */}
           <div>
 
-            <a href="/" className="inline-flex cursor-pointer items-center gap-2 group transition hover:opacity-90">
+            <Link to="/" className="inline-flex cursor-pointer items-center gap-2 group transition hover:opacity-90">
 
  <img src={logo} alt="DzShopi" className="w-40" />
 
-            </a>
+            </Link>
 
             <p className="mt-5 text-sm leading-7 text-gray-400">
               Your shopping destination in Algeria.
@@ -183,27 +177,27 @@ const Footer = () => {
             <ul className="space-y-4 text-sm text-gray-400">
 
               <li>
-                <a href="/" className="cursor-pointer hover:text-[#00A86B] transition">
+                <Link to="/" className="cursor-pointer hover:text-[#00A86B] transition">
                   Home
-                </a>
+                </Link>
               </li>
 
               <li>
-                <a href="/products" className="cursor-pointer hover:text-[#00A86B] transition">
+                <Link to="/products" className="cursor-pointer hover:text-[#00A86B] transition">
                   All Products
-                </a>
+                </Link>
               </li>
 
               <li>
-                <a href="/about" className="cursor-pointer hover:text-[#00A86B] transition">
+                <Link to="/about" className="cursor-pointer hover:text-[#00A86B] transition">
                   About Us
-                </a>
+                </Link>
               </li>
 
               <li>
-                <a href="/contact" className="cursor-pointer hover:text-[#00A86B] transition">
+                <Link to="/contact" className="cursor-pointer hover:text-[#00A86B] transition">
                   Contact Us
-                </a>
+                </Link>
               </li>
 
             </ul>
@@ -221,13 +215,15 @@ const Footer = () => {
               {categories
                 .slice(0, showAllCategories ? categories.length : 5)
                 .map((category) => (
-                  <li key={category}>
-                    <a
-                      href={`/products?category=${encodeURIComponent(category)}`}
+                  <li key={category.id ?? category.name}>
+                    <Link
+                      to="/products"
+                      state={{ selectedCategory: category.name }}
+                      onClick={() => dispatch(selectCategory(category.name))}
                       className="cursor-pointer hover:text-[#00A86B] transition duration-300"
                     >
-                      {category}
-                    </a>
+                      {category.name}
+                    </Link>
                   </li>
                 ))}
 

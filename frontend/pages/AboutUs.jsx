@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { selectCategory } from "../src/redux/slace/Product";
 
 const categories = [
   {
@@ -22,7 +24,7 @@ const categories = [
     image:
       "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=700",
     color: "bg-[#DDF8EF]",
-    link: "/category/Electronics",
+    category: "Electronics",
   },
   {
     id: 2,
@@ -34,7 +36,7 @@ const categories = [
     image:
       "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=700",
     color: "bg-[#FFF0E3]",
-    link: "/category/Fashion%20%26%20Clothing",
+    category: "Fashion",
   },
   {
     id: 3,
@@ -46,7 +48,7 @@ const categories = [
     image:
       "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=700",
     color: "bg-[#F1EDFF]",
-    link: "/category/Home%20%26%20Kitchen",
+    category: "Home & Kitchen",
   },
   {
     id: 4,
@@ -58,7 +60,7 @@ const categories = [
     image:
       "https://images.unsplash.com/photo-1542838132-92c53300491e?w=700",
     color: "bg-[#FFF2DF]",
-    link: "/category/Food%20%26%20Groceries",
+    category: "Food",
   },
 ];
 
@@ -86,6 +88,8 @@ const services = [
 ];
 
 export default function AboutUs() {
+  const dispatch = useDispatch();
+
   return (
     <main className="min-h-screen bg-[#F3F1E9] px-3 py-5 sm:px-6 sm:py-8 lg:px-10">
 
@@ -252,7 +256,9 @@ export default function AboutUs() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
 
                   <Link
-                    to={item.link}
+                    to="/products"
+                    state={{ selectedCategory: item.category }}
+                    onClick={() => dispatch(selectCategory(item.category))}
                     className="absolute bottom-4 left-4 inline-flex cursor-pointer items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-xs font-bold text-[#10251D] backdrop-blur-sm transition hover:bg-[#00A86B] hover:text-white"
                   >
                     Explore
