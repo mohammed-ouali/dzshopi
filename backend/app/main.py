@@ -12,6 +12,10 @@ from app.core.exception_handlers import (
     validation_exception_handler,
 )
 from app.core.exceptions import DomainException
+from app.core.logging import setup_logging
+from app.middlewares.logging import RequestLoggingMiddleware
+
+setup_logging()
 
 app = FastAPI(
     title=f"{settings.app_name} API",
@@ -56,6 +60,8 @@ async def check_readiness():
 
     return {"status": "ready"}
 
+
+app.add_middleware(RequestLoggingMiddleware)
 
 app.add_exception_handler(DomainException, domain_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
