@@ -1,4 +1,3 @@
-
 from sqlalchemy import Boolean, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -51,13 +50,6 @@ class User(TimestampMixin, Base):
         uselist=False,
     )
 
-    wishlist = relationship(
-        "Wishlist",
-        back_populates="user",
-        cascade="all, delete-orphan",
-        passive_deletes=True,
-        uselist=False,
-    )
 
     orders: Mapped[list["Order"]] = relationship(
         "Order",

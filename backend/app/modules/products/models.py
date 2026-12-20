@@ -1,17 +1,16 @@
-
-from decimal import Decimal
 from datetime import datetime
+from decimal import Decimal
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    DateTime,
     ForeignKey,
     Index,
     Integer,
     Numeric,
     String,
     Text,
-    DateTime,
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -25,9 +24,7 @@ from app.shared.model_mixins import TimestampMixin
 class Product(TimestampMixin, Base):
     __tablename__ = "products"
 
-    __table_args__ = (
-        Index("ix_products_category_id", "category_id"),
-    )
+    __table_args__ = (Index("ix_products_category_id", "category_id"),)
 
     id: Mapped[int] = mapped_column(
         Integer,
@@ -76,11 +73,6 @@ class Product(TimestampMixin, Base):
 
     reviews: Mapped[list["Review"]] = relationship(
         "Review",
-        back_populates="product",
-    )
-
-    wishlist_items: Mapped[list["WishlistItem"]] = relationship(
-        "WishlistItem",
         back_populates="product",
     )
 

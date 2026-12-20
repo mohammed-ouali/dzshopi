@@ -32,7 +32,7 @@
 - **Order Retention:** Orders are preserved as historical records rather than deleted.
 - **Disposable Data:** Cart and wishlist contents may be deleted when appropriate.
 - **Image Storage — ImageKit.io:** Product image files are stored externally; the database stores their URLs and ImageKit file IDs.
-- **Image Upload:** The frontend uploads directly to ImageKit, while the backend receives and manages image metadata.
+- **Image Upload:** Product images are uploaded through the backend (`POST /products/{product_id}/images`), which stores files in ImageKit and persists metadata in PostgreSQL.
 - **No Wilaya Table:** Wilaya and delivery-office information are stored as order attributes rather than introducing a separate geographic table.
 
 ## 4. API Design
@@ -45,6 +45,8 @@
 - **Nested Resources:** Variants and images are nested under their parent product.
 - **No Duplicate Parent IDs:** Parent identifiers are obtained from URL paths rather than duplicated in request bodies.
 - **Mock Endpoints:** Representative schema-valid responses are used to establish and test the frontend contract before database integration.
+- **Database-Level Activation Filtering (`is_active`):** Filtering by activation status (`is_active`) is handled at the database query level via query parameters rather than relying on frontend filtering, ensuring accurate pagination counts, reduced network payloads, and fast indexed SQL queries.
+- **Product Card Cover Image:** `ProductResponse` includes an optional `primary_image` (the product image with position 0) so catalog and list views can render product thumbnails without fetching all images or variants.
 
 ## 5. Security & Authentication
 

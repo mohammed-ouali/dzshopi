@@ -1,4 +1,3 @@
-
 from decimal import Decimal
 
 from sqlalchemy import (
@@ -16,8 +15,8 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.shared.model_mixins import TimestampMixin
 from app.shared.enums import OrderStatus
+from app.shared.model_mixins import TimestampMixin
 
 
 class Order(TimestampMixin, Base):
@@ -77,12 +76,7 @@ class Order(TimestampMixin, Base):
     )
 
     status: Mapped[str] = mapped_column(
-        SQLAlchemyEnum(
-            OrderStatus,
-            name="order_status",
-            native_enum=False,
-            create_constraint=True
-        ),
+        SQLAlchemyEnum(OrderStatus, name="order_status", native_enum=False, create_constraint=True),
         server_default=text("'PENDING'"),
         nullable=False,
     )
