@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -18,7 +18,8 @@ import {
 } from "lucide-react";
 
 import { useSelector, useDispatch } from "react-redux";
-import { selectCategory } from "../redux/slace/Product";
+import axios from "axios";
+import { selectCategory, normalizeProduct, getPrice } from "../redux/slace/Product";
 import { selectCartCount } from "../redux/slace/Cart";
 import { getCategories } from "../redux/slace/Category";
 
@@ -28,6 +29,8 @@ function SearchResultsDropdown({
   show,
   results,
   totalCount,
+  loading,
+  error,
   onSelect,
 }) {
   return (
@@ -42,7 +45,11 @@ function SearchResultsDropdown({
           aria-label="Search results"
           className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-xl"
         >
-          {results.length > 0 ? (
+          {loading || error ? (
+            <p className={`px-4 py-6 text-center text-sm ${error ? "text-red-600" : "text-gray-500"}`}>
+              {error || "Searching products..."}
+            </p>
+          ) : results.length > 0 ? (
             <>
               <div className="border-b border-gray-100 bg-gray-50/80 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
                 {totalCount > results.length
@@ -58,12 +65,11 @@ function SearchResultsDropdown({
 
                   const productImage =
                     product.image ||
-                    product.images?.[0] ||
+                    product.images?.[0]?.image_url ||
                     "https://placehold.co/100";
 
-                  const formattedPrice = `${Number(
-                    product.price ?? 0
-                  ).toLocaleString("en-US")} DA`;
+                  const price = getPrice(product);
+                  const formattedPrice = price === null ? "" : `${price.toLocaleString("en-US")} DA`;
 
                   return (
                     <li key={productId}>
@@ -147,58 +153,32 @@ export default function Navbar() {
     ? categorys
     : [];
 
-  // Products
-  const rawProducts = useSelector(
-    (state) => state.Product?.Allproducts
-  );
-
-  const products = useMemo(
-    () => (Array.isArray(rawProducts) ? rawProducts : []),
-    [rawProducts]
-  );
-
-  // Fetch categories
-  useEffect(() => {
-    dispatch(getCategories());
-  }, [dispatch]);
-
+  const [searchResult, setSearchResult] = useState({ query: "", items: [], total: 0, error: null });
+  useEffect(() => { dispatch(getCategories()); }, [dispatch]);
   const trimmedSearch = search.trim();
-  const normalizedQuery = trimmedSearch.toLowerCase();
-
-  const matchingProducts = useMemo(() => {
-    if (!normalizedQuery) return [];
-
-    return products
-      .filter((product) =>
-        String(product?.name ?? product?.title ?? "")
-          .toLowerCase()
-          .includes(normalizedQuery)
-      )
-      .sort((a, b) => {
-        const nameA = String(
-          a?.name ?? a?.title ?? ""
-        ).toLowerCase();
-
-        const nameB = String(
-          b?.name ?? b?.title ?? ""
-        ).toLowerCase();
-
-        const aStarts = nameA.startsWith(normalizedQuery);
-        const bStarts = nameB.startsWith(normalizedQuery);
-
-        if (aStarts !== bStarts) return aStarts ? -1 : 1;
-
-        return nameA.localeCompare(nameB);
-      });
-  }, [products, normalizedQuery]);
-
-  const visibleSearchResults = matchingProducts.slice(
-    0,
-    MAX_SEARCH_RESULTS
-  );
-
-  const showSearchDropdown =
-    searchOpen && trimmedSearch.length > 0;
+  useEffect(() => {
+    if (!trimmedSearch) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const { data } = await axios.get("http://localhost:8000/api/v1/products", {
+          params: { q: trimmedSearch, page: 1, limit: MAX_SEARCH_RESULTS }, signal: controller.signal,
+        });
+        if (!Array.isArray(data?.items)) throw new Error("Invalid product search response");
+        if (!controller.signal.aborted) setSearchResult({ query: trimmedSearch, items: data.items.map(normalizeProduct), total: data.total ?? data.items.length, error: null });
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          const detail = error.response?.data?.detail;
+          setSearchResult({ query: trimmedSearch, items: [], total: 0,
+            error: typeof detail === "string" ? detail : error.message || "Search failed" });
+        }
+      }
+    }, 250);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [trimmedSearch]);
+  const visibleSearchResults = trimmedSearch === searchResult.query ? searchResult.items : [];
+  const searchLoading = Boolean(trimmedSearch && trimmedSearch !== searchResult.query);
+  const showSearchDropdown = searchOpen && trimmedSearch.length > 0;
 
   // Close dropdowns when clicking outside or pressing Escape
   useEffect(() => {
@@ -262,22 +242,12 @@ export default function Navbar() {
       return;
     }
 
-    if (matchingProducts.length === 1) {
-      const onlyProductId =
-        matchingProducts[0]._id ?? matchingProducts[0].id;
-
-      if (onlyProductId !== undefined && onlyProductId !== null) {
-        handleSelectProduct();
-        navigate(`/product/${onlyProductId}`);
-        return;
-      }
-    }
-
-    setSearchOpen(true);
+    navigate(`/products?search=${encodeURIComponent(trimmedSearch)}`);
+    handleSelectProduct();
   }
 
-  function handleCategorySelect(categoryName) {
-    dispatch(selectCategory(categoryName));
+  function handleCategorySelect(category) {
+    dispatch(selectCategory(category));
 
     setCategoriesOpen(false);
     setMobileOpen(false);
@@ -322,8 +292,8 @@ export default function Navbar() {
       <Link
         key={category.id ?? category._id}
         to="/products"
-        state={{ selectedCategory: category.name }}
-        onClick={() => handleCategorySelect(category.name)}
+        state={{ selectedCategory: category }}
+        onClick={() => handleCategorySelect(category)}
         className="block cursor-pointer rounded-lg px-3 py-2.5 text-sm text-gray-700 transition hover:bg-emerald-50 hover:text-[#008F5B]"
       >
         {category.name}
@@ -399,7 +369,9 @@ export default function Navbar() {
           <SearchResultsDropdown
             show={showSearchDropdown}
             results={visibleSearchResults}
-            totalCount={matchingProducts.length}
+            totalCount={searchResult.total}
+            loading={searchLoading}
+            error={searchLoading ? null : searchResult.error}
             onSelect={handleSelectProduct}
           />
         </div>
@@ -585,7 +557,9 @@ export default function Navbar() {
             <SearchResultsDropdown
               show={showSearchDropdown}
               results={visibleSearchResults}
-              totalCount={matchingProducts.length}
+              totalCount={searchResult.total}
+            loading={searchLoading}
+            error={searchLoading ? null : searchResult.error}
               onSelect={handleSelectProduct}
             />
           </div>

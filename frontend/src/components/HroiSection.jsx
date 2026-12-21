@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import { selectCategory } from "../redux/slace/Product";
+import { useDispatch, useSelector } from "react-redux";
+import { selectCategory, getPrice } from "../redux/slace/Product";
 import {
   Tag,
   ArrowRight,
@@ -14,6 +14,8 @@ import {
 
 const HeroSection = () => {
   const dispatch = useDispatch();
+  const product = useSelector((state) => state.Product.AllNewArrivals[0]);
+  const price = getPrice(product);
   const features = [
     { icon: Truck, title: "Fast Delivery", description: "Across Algeria" },
     { icon: ShieldCheck, title: "Secure Payment", description: "Safe & Protected" },
@@ -108,10 +110,10 @@ const HeroSection = () => {
             <div className="absolute -right-6 -top-10 z-20 flex h-[90px] w-[90px] rotate-12 flex-col items-center justify-center rounded-full border-4 border-dashed border-[#002d22] bg-[#50e65e] text-[#002d22] shadow-[0_10px_40px_rgba(80,230,94,0.35)] transition duration-500 hover:rotate-0 sm:-right-8 sm:-top-12 sm:h-[110px] sm:w-[110px] lg:h-[125px] lg:w-[125px] lg:border-[5px]">
               <Zap size={18} fill="currentColor" />
               <span className="text-2xl font-black leading-none sm:text-3xl lg:text-4xl">
-                50%
+                NEW
               </span>
               <span className="mt-1 text-[9px] font-extrabold uppercase tracking-widest sm:text-[10px]">
-                OFF
+                IN STORE
               </span>
             </div>
 
@@ -121,9 +123,9 @@ const HeroSection = () => {
               <div className="flex items-center justify-between gap-2 px-2 py-1 pr-12 sm:py-2 sm:pr-14">
                 <div>
                   <p className="text-[10px] font-semibold text-gray-400 sm:text-xs">
-                    DZSHOPI EXCLUSIVE
+                    DZSHOPI
                   </p>
-                  <h3 className="text-base font-extrabold sm:text-lg">Special Offer</h3>
+                  <h3 className="text-base font-extrabold sm:text-lg">New Arrival</h3>
                 </div>
               </div>
 
@@ -138,49 +140,31 @@ const HeroSection = () => {
                   aria-hidden="true"
                 />
 
-                <img
-                  src="https://images.unsplash.com/photo-1505740420928-5e560c06d30a?w=700"
-                  alt="Premium Headphones"
-                  loading="lazy"
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
-                  }}
-                  className="relative z-10 h-full w-full object-contain p-4 transition duration-500 hover:scale-110"
-                />
-
-                <span className="absolute left-3 top-3 z-20 rounded-full bg-[#50e65e] px-2.5 py-1 text-[10px] font-black text-[#002d22] sm:px-3 sm:text-xs">
-                  -50% OFF
-                </span>
+                {product?.image && (
+                  <img src={product.image} alt={product.name} loading="lazy"
+                    onError={(e) => { e.currentTarget.style.display = "none"; }}
+                    className="relative z-10 h-full w-full object-contain p-4 transition duration-500 hover:scale-110" />
+                )}
               </div>
 
               {/* Product Details */}
               <div className="px-2 pb-2 pt-3 sm:pt-4">
-                <Link
-                  to="/products"
-                  state={{ selectedCategory: "Electronics" }}
-                  onClick={() => dispatch(selectCategory("Electronics"))}
-                  className="inline-block cursor-pointer text-[10px] font-semibold uppercase tracking-wider text-green-700 transition hover:underline sm:text-xs"
-                >
-                  Electronics
-                </Link>
-                <h3 className="mt-1 text-lg font-extrabold sm:text-xl">
-                  Premium Headphones
-                </h3>
-
+                {product?.category && (
+                  <Link to="/products" state={{ selectedCategory: { id: product.category_id, name: product.category } }}
+                    onClick={() => dispatch(selectCategory({ id: product.category_id, name: product.category }))}
+                    className="inline-block cursor-pointer text-[10px] font-semibold uppercase tracking-wider text-green-700 hover:underline sm:text-xs">
+                    {product.category}
+                  </Link>
+                )}
+                <h3 className="mt-1 text-lg font-extrabold sm:text-xl">{product?.name || "Explore Products"}</h3>
                 <div className="mt-3 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-gray-400 line-through">12,000 DA</p>
-                    <p className="text-xl font-black text-[#087b40] sm:text-2xl">
-                      6,000 DA
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    aria-label="View offer"
-                    className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-2xl bg-[#002d22] text-white transition hover:bg-[#50e65e] hover:text-black sm:h-12 sm:w-12"
-                  >
+                  <p className="text-xl font-black text-[#087b40] sm:text-2xl">
+                    {price === null ? "View collection" : `${price.toLocaleString("en-US")} DA`}
+                  </p>
+                  <Link to={product ? `/product/${product.id}` : "/products"} aria-label="View product collection"
+                    className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-2xl bg-[#002d22] text-white transition hover:bg-[#50e65e] hover:text-black sm:h-12 sm:w-12">
                     <ArrowRight size={22} />
-                  </button>
+                  </Link>
                 </div>
               </div>
             </div>

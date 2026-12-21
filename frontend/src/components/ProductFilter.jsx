@@ -85,6 +85,7 @@ function ProductFilter({ mode = "products" }) {
     dispatch(
       modeConfig.applyAction({
         category: nextCategory,
+        categoryId: categoryList.find((cat) => cat.name === nextCategory)?.id ?? null,
         minPrice,
         maxPrice,
         sort,
@@ -97,6 +98,7 @@ function ProductFilter({ mode = "products" }) {
     dispatch(
       modeConfig.applyAction({
         category,
+        categoryId: categoryList.find((cat) => cat.name === category)?.id ?? null,
         minPrice,
         maxPrice,
         sort,

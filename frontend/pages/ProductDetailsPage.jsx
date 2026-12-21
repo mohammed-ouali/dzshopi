@@ -17,12 +17,15 @@ import {
 } from "lucide-react";
 
 import { addToCart } from "../src/redux/slace/Cart";
-import { selectCategory } from "../src/redux/slace/Product";
+import { selectCategory, fetchProductDetails, activeVariants, getSelectedVariant, getVariantPrice } from "../src/redux/slace/Product";
+import { toggleWishlist } from "../src/redux/slace/Wishlist";
 import ProductCard from "../src/components/ProductCard";
 import { showToast } from "../src/utils/toast";
 
-const formatPrice = (price) =>
-  `${Number(price ?? 0).toLocaleString("en-US")} DA`;
+const formatPrice = (price) => {
+  const amount = getVariantPrice({ price });
+  return amount === null ? "Price unavailable" : `${amount.toLocaleString("en-US")} DA`;
+};
 
 const getProductImage = (product) => {
   if (product?.image) return product.image;
@@ -48,7 +51,14 @@ function ProductDetailsContent({ product, relatedProducts }) {
 
   const [quantity, setQuantity] = useState(1);
   const [addedToCart, setAddedToCart] = useState(false);
-  const [wishlisted, setWishlisted] = useState(false);
+  const wishlist = useSelector((state) => state.Wishlist.items);
+  const wishlisted = wishlist.some((p) => String(p.id) === String(product.id));
+  const variants = activeVariants(product);
+  const [variantId, setVariantId] = useState(null);
+  const selectedVariant = getSelectedVariant(product, variantId);
+  const images = [product.primary_image, ...(product.images || [])].filter((img, index, all) =>
+    img?.image_url && all.findIndex((entry) => entry?.image_url === img.image_url) === index);
+  const [imageIndex, setImageIndex] = useState(0);
 
   useEffect(() => {
     return () => {
@@ -58,26 +68,18 @@ function ProductDetailsContent({ product, relatedProducts }) {
     };
   }, []);
 
-  const image = getProductImage(product);
+  const image = images[imageIndex]?.image_url || getProductImage(product);
   const name = product.name || product.title || "Product";
   const category =
     typeof product.category === "object"
       ? product.category?.name || ""
       : product.category || "";
 
-  const price = Number(product.price ?? 0);
-  const oldPrice = Number(product.oldPrice ?? product.originalPrice ?? 0);
-  const hasDiscount = oldPrice > price || Number(product.discount ?? 0) > 0;
- 
-
-  const stockValue =
-    product.stock ?? product.countInStock ?? product.quantityInStock;
-  const hasStockLimit =
-    stockValue !== undefined &&
-    stockValue !== null &&
-    Number.isFinite(Number(stockValue));
-  const stockCount = hasStockLimit ? Math.max(0, Number(stockValue)) : null;
-  const inStock = stockCount === null || stockCount > 0;
+  const price = getVariantPrice(selectedVariant);
+  const oldPrice = 0;
+  const hasDiscount = false;
+  const stockCount = selectedVariant ? Math.max(0, Number(selectedVariant.stock_quantity) || 0) : 0;
+  const inStock = product.is_active !== false && selectedVariant?.id != null && price !== null && stockCount > 0;
 
   const rating = Number(product.rating ?? 0);
   const reviews = product.reviews ?? product.numReviews ?? null;
@@ -101,6 +103,11 @@ function ProductDetailsContent({ product, relatedProducts }) {
     dispatch(
       addToCart({
         ...product,
+        productId: product.id,
+        variantId: selectedVariant.id,
+        selectedVariant,
+        price,
+        stock_quantity: stockCount,
         cartQuantity: quantity,
       })
     );
@@ -118,7 +125,7 @@ function ProductDetailsContent({ product, relatedProducts }) {
 
   const handleCategoryClick = () => {
     if (!category) return;
-    dispatch(selectCategory(category));
+    dispatch(selectCategory({ id: product.category_id, name: category }));
   };
 
   return (
@@ -147,7 +154,7 @@ function ProductDetailsContent({ product, relatedProducts }) {
               <ChevronRight size={15} className="text-gray-400" />
               <Link
                 to="/products"
-                state={{ selectedCategory: category }}
+                state={{ selectedCategory: { id: product.category_id, name: category } }}
                 onClick={handleCategoryClick}
                 className="cursor-pointer transition hover:text-[#00A86B]"
               >
@@ -173,7 +180,17 @@ function ProductDetailsContent({ product, relatedProducts }) {
               ) : (
                 <Package size={64} className="text-gray-300" />
               )}
-
+              {images.length > 1 && (
+                <div className="absolute bottom-3 left-3 right-3 flex gap-2 overflow-auto">
+                  {images.map((img, index) => (
+                    <button key={img.image_url} type="button" onClick={() => setImageIndex(index)}
+                      aria-label={img.alt_text || `View image ${index + 1}`}
+                      className={`h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 ${index === imageIndex ? "border-emerald-500" : "border-white"}`}>
+                      <img src={img.image_url} alt={img.alt_text || name} className="h-full w-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
 
             </div>
 
@@ -182,7 +199,7 @@ function ProductDetailsContent({ product, relatedProducts }) {
               {category && (
                 <Link
                   to="/products"
-                  state={{ selectedCategory: category }}
+                  state={{ selectedCategory: { id: product.category_id, name: category } }}
                   onClick={handleCategoryClick}
                   className="mb-3 inline-block w-fit cursor-pointer rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#00A86B] transition hover:bg-emerald-100"
                 >
@@ -229,7 +246,7 @@ function ProductDetailsContent({ product, relatedProducts }) {
               {/* Price */}
               <div className="mt-6 flex flex-wrap items-baseline gap-3">
                 <span className="text-3xl font-extrabold text-[#0B2E26]">
-                  {formatPrice(price)}
+                  {price === null ? "Price unavailable" : formatPrice(price)}
                 </span>
 
                 {oldPrice > price && (
@@ -258,6 +275,22 @@ function ProductDetailsContent({ product, relatedProducts }) {
                 </p>
               </div>
 
+              {variants.length > 0 && (
+                <div className="mt-4">
+                  <label className="text-sm font-semibold text-gray-700">
+                    Variant
+                    <select value={selectedVariant?.id ?? ""} onChange={(e) => { setVariantId(e.target.value); setQuantity(1); }}
+                      className="mt-1 block w-full rounded-lg border border-gray-200 p-2">
+                      {variants.map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {v.sku} · {formatPrice(v.price)} · {v.stock_quantity} available
+                          {Object.entries(v.attributes || {}).map(([key, value]) => ` · ${key}: ${value}`).join("")}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              )}
               {/* Availability */}
               <div className="mt-6 flex items-center gap-2">
                 <span
@@ -329,7 +362,7 @@ function ProductDetailsContent({ product, relatedProducts }) {
 
                 <button
                   type="button"
-                  onClick={() => setWishlisted((prev) => !prev)}
+                  onClick={() => dispatch(toggleWishlist(product))}
                   aria-label="Toggle wishlist"
                   className={`flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition ${
                     wishlisted
@@ -398,7 +431,7 @@ function ProductDetailsContent({ product, relatedProducts }) {
 
               <Link
                 to="/products"
-                state={{ selectedCategory: category }}
+                state={{ selectedCategory: { id: product.category_id, name: category } }}
                 onClick={handleCategoryClick}
                 className="cursor-pointer text-sm font-semibold text-[#00A86B] transition hover:underline"
               >
@@ -408,7 +441,7 @@ function ProductDetailsContent({ product, relatedProducts }) {
 
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
               {relatedProducts.map((item) => (
-                <ProductCard key={getProductId(item)} offer={item} />
+                <ProductCard key={getProductId(item)} product={item} />
               ))}
             </div>
           </section>
@@ -421,29 +454,14 @@ function ProductDetailsContent({ product, relatedProducts }) {
 export default function ProductDetailsPage() {
   const { id } = useParams();
 
-  const rawProducts = useSelector((state) => state?.Product?.Allproducts);
-  const products = useMemo(
-    () => (Array.isArray(rawProducts) ? rawProducts : []),
-    [rawProducts]
-  );
-
-  const product = useMemo(() => {
-    if (id === undefined || id === null || String(id).trim() === "") {
-      return null;
-    }
-
-    const normalizedId = String(id).trim();
-    return (
-      products.find((item) => {
-        const itemId = getProductId(item);
-        return (
-          itemId !== undefined &&
-          itemId !== null &&
-          String(itemId) === normalizedId
-        );
-      }) ?? null
-    );
-  }, [products, id]);
+  const dispatch = useDispatch();
+  const products = useSelector((state) => state.Product.Allproducts);
+  const product = useSelector((state) => state.Product.details[String(id)]);
+  const status = useSelector((state) => state.Product.detailStatus[String(id)]);
+  const error = useSelector((state) => state.Product.detailErrors[String(id)]);
+  useEffect(() => {
+    if (id && !status) dispatch(fetchProductDetails(id));
+  }, [dispatch, id, status]);
 
   const relatedProducts = useMemo(() => {
     if (!product?.category) return [];
@@ -451,12 +469,14 @@ export default function ProductDetailsPage() {
     return products
       .filter(
         (item) =>
-          item?.category === product.category &&
+          String(item?.category_id) === String(product.category_id) &&
           String(getProductId(item)) !== currentId
       )
       .slice(0, 6);
   }, [products, product]);
 
+  if (!product && status !== "error") return <main className="py-16 text-center">Loading product...</main>;
+  if (!product && error) return <main className="py-16 text-center text-red-600">{error}</main>;
   if (!product) {
     return (
       <main className="min-h-screen bg-gray-50 px-4 py-16 sm:px-6 lg:px-10">

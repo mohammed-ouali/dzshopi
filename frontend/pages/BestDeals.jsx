@@ -126,7 +126,7 @@ export default function BestDeals() {
             {filteredProducts.map((product) => (
               <ProductCard
                 key={product.id}
-                offer={product}
+                product={product}
               />
             ))}
 

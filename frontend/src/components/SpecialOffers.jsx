@@ -81,7 +81,7 @@ const SpecialOffers = () => {
                 key={product.id}
                 className="w-[80%] min-w-[80%] flex-none snap-start sm:w-[45%] sm:min-w-[45%] lg:w-[31%] lg:min-w-[31%] xl:w-[calc((100%-100px)/6)] xl:min-w-[calc((100%-100px)/6)]"
               >
-                <ProductCard offer={product} />
+                <ProductCard product={product} />
               </div>
             ))}
           </div>

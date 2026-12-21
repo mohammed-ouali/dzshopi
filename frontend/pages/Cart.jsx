@@ -44,7 +44,7 @@ const getImage = (item) => {
       return firstImage;
     }
 
-    return firstImage?.url || firstImage?.secure_url || "";
+    return firstImage?.image_url || firstImage?.url || firstImage?.secure_url || "";
   }
 
   return "";
@@ -52,7 +52,7 @@ const getImage = (item) => {
 
 const getMaxStock = (item) => {
   const stockValue =
-    item?.stock ?? item?.countInStock ?? item?.quantityInStock;
+    item?.stock_quantity ?? item?.stock ?? item?.countInStock ?? item?.quantityInStock;
 
   const hasStockLimit =
     stockValue !== undefined &&
@@ -231,7 +231,7 @@ function Cart() {
                           {category && (
                             <Link
                               to="/products"
-                              state={{ selectedCategory: category }}
+                              state={{ selectedCategory: { id: item.category_id, name: category } }}
                               onClick={() => dispatch(selectCategory(category))}
                               className="mb-1 inline-block w-fit cursor-pointer text-xs font-medium text-[#00A86B] transition hover:underline"
                             >
