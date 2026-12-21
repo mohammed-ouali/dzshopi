@@ -1,16 +1,26 @@
 
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
 import {
   ChevronLeft,
   ChevronRight,
   ArrowRight,
   Sparkles,
 } from "lucide-react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { fetchNewArrivals, fetchProductDetails } from "../redux/slace/Product";
 import ProductCard from "./ProductCard";
 
 const NewArrivals = () => {
   const sliderRef = useRef(null);
+  const dispatch = useDispatch();
+  const status = useSelector((state) => state.Product.detailStatus);
+  const { AllNewArrivals, arrivalsLoading, arrivalsError } = useSelector((state) => state.Product);
+  useEffect(() => { dispatch(fetchNewArrivals()); }, [dispatch]);
+  useEffect(() => {
+    AllNewArrivals.forEach((p) => {
+      if (!status[String(p.id)] && !p.variants.length) dispatch(fetchProductDetails(p.id));
+    });
+  }, [dispatch, AllNewArrivals, status]);
 
   const rawNewArrivals = useSelector(
     (state) => state?.Product?.NewArrivalsProducts
@@ -68,6 +78,8 @@ const NewArrivals = () => {
           </div>
         </div>
 
+        {arrivalsError && <p className="text-red-500">{arrivalsError}</p>}
+        {arrivalsLoading && <p>Loading new arrivals...</p>}
         {/* Products Slider */}
         {newArrivals.length > 0 ? (
           <div
@@ -79,7 +91,7 @@ const NewArrivals = () => {
                 key={product.id}
                 className="w-[220px] flex-none snap-start sm:w-[250px] lg:w-[270px]"
               >
-                <ProductCard offer={product} />
+                <ProductCard product={product} />
               </div>
             ))}
           </div>

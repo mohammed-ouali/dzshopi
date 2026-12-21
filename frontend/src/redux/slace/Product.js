@@ -1,564 +1,316 @@
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import axios from "axios";
 
-
-
-
-import { createSlice } from "@reduxjs/toolkit";
-
-// ALL PRODUCTS
-const Allproducts = [
-  // ELECTRONICS
-  {
-    id: 1,
-    name: "Wireless Headphones",
-    category: "Electronics",
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
-    description: "Premium wireless headphones with high quality sound.",
-    price: 8500,
-    oldPrice: 12000,
-    discount: 29,
-    stock: 25,
-    rating: 4.8,
-    reviews: 120,
-    isNew: true,
-  },
-  {
-    id: 2,
-    name: "Premium Camera",
-    category: "Electronics",
-    image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600",
-    description: "Professional digital camera with advanced photography features.",
-    price: 69900,
-    oldPrice: 85000,
-    discount: 18,
-    stock: 10,
-    rating: 4.9,
-    reviews: 85,
-    isNew: false,
-  },
-  {
-    id: 3,
-    name: "Gaming Laptop",
-    category: "Electronics",
-    image: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=600",
-    description: "Powerful gaming laptop for gaming and professional work.",
-    price: 185000,
-    oldPrice: 210000,
-    discount: 12,
-    stock: 8,
-    rating: 4.9,
-    reviews: 95,
-    isNew: true,
-  },
-  {
-    id: 4,
-    name: "Smart TV 55 Inch",
-    category: "Electronics",
-    image: "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=600",
-    description: "4K Ultra HD Smart TV with excellent picture quality.",
-    price: 95000,
-    oldPrice: 110000,
-    discount: 14,
-    stock: 12,
-    rating: 4.7,
-    reviews: 70,
-    isNew: false,
-  },
-  {
-    id: 5,
-    name: "Bluetooth Speaker",
-    category: "Electronics",
-    image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=600",
-    description: "Portable Bluetooth speaker with powerful bass.",
-    price: 6500,
-    oldPrice: 8500,
-    discount: 24,
-    stock: 30,
-    rating: 4.6,
-    reviews: 65,
-    isNew: true,
-  },
-
-  // PHONES & TABLETS
-  {
-    id: 6,
-    name: "iPhone 15 Pro Max",
-    category: "Phones & Tablets",
-    image: "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=600",
-    description: "Apple iPhone 15 Pro Max with advanced camera and performance.",
-    price: 220000,
-    oldPrice: 240000,
-    discount: 8,
-    stock: 15,
-    rating: 4.9,
-    reviews: 210,
-    isNew: true,
-  },
-  {
-    id: 7,
-    name: "Samsung Galaxy S25",
-    category: "Phones & Tablets",
-    image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",
-    description: "Samsung Galaxy smartphone with stunning display.",
-    price: 180000,
-    oldPrice: 200000,
-    discount: 10,
-    stock: 18,
-    rating: 4.8,
-    reviews: 150,
-    isNew: true,
-  },
-  {
-    id: 8,
-    name: "iPad Pro",
-    category: "Phones & Tablets",
-    image: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600",
-    description: "Apple iPad Pro with powerful performance and Retina display.",
-    price: 145000,
-    oldPrice: 160000,
-    discount: 9,
-    stock: 9,
-    rating: 4.8,
-    reviews: 90,
-    isNew: false,
-  },
-
-  // COMPUTERS
-  {
-    id: 9,
-    name: "MacBook Pro M3",
-    category: "Computers",
-    image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600",
-    description: "Apple MacBook Pro with M3 chip and high performance.",
-    price: 280000,
-    oldPrice: 310000,
-    discount: 10,
-    stock: 7,
-    rating: 4.9,
-    reviews: 130,
-    isNew: true,
-  },
-  {
-    id: 10,
-    name: "Mechanical Gaming Keyboard",
-    category: "Computers",
-    image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600",
-    description: "RGB mechanical keyboard designed for gaming.",
-    price: 9500,
-    oldPrice: 12000,
-    discount: 20,
-    stock: 35,
-    rating: 4.7,
-    reviews: 110,
-    isNew: false,
-  },
-
-  // ACCESSORIES
-  {
-    id: 11,
-    name: "Smart Watch Series 8",
-    category: "Accessories",
-    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
-    description: "Smart watch with fitness tracking and notifications.",
-    price: 13500,
-    oldPrice: 18000,
-    discount: 25,
-    stock: 20,
-    rating: 4.8,
-    reviews: 180,
-    isNew: true,
-  },
-  {
-    id: 12,
-    name: "Modern Sunglasses",
-    category: "Accessories",
-    image: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600",
-    description: "Modern sunglasses with stylish design.",
-    price: 4900,
-    oldPrice: 7000,
-    discount: 30,
-    stock: 40,
-    rating: 4.5,
-    reviews: 75,
-    isNew: false,
-  },
-  {
-    id: 13,
-    name: "Wireless Mouse",
-    category: "Accessories",
-    image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=600",
-    description: "Ergonomic wireless mouse for work and gaming.",
-    price: 3500,
-    oldPrice: 4500,
-    discount: 22,
-    stock: 50,
-    rating: 4.6,
-    reviews: 95,
-    isNew: true,
-  },
-
-  // FASHION
-  {
-    id: 14,
-    name: "Premium Sneakers",
-    category: "Fashion",
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
-    description: "Comfortable premium sneakers for everyday use.",
-    price: 10500,
-    oldPrice: 15000,
-    discount: 30,
-    stock: 30,
-    rating: 4.8,
-    reviews: 200,
-    isNew: true,
-  },
-  {
-    id: 15,
-    name: "Modern Backpack",
-    category: "Fashion",
-    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600",
-    description: "Stylish backpack with multiple storage compartments.",
-    price: 6500,
-    oldPrice: 9000,
-    discount: 28,
-    stock: 25,
-    rating: 4.6,
-    reviews: 90,
-    isNew: false,
-  },
-  {
-    id: 16,
-    name: "Classic Hoodie",
-    category: "Fashion",
-    image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600",
-    description: "Comfortable cotton hoodie with modern design.",
-    price: 5500,
-    oldPrice: 7000,
-    discount: 21,
-    stock: 40,
-    rating: 4.5,
-    reviews: 60,
-    isNew: true,
-  },
-
-  // HOME & KITCHEN
-  {
-    id: 17,
-    name: "Modern Coffee Machine",
-    category: "Home & Kitchen",
-    image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600",
-    description: "Modern coffee machine for delicious coffee at home.",
-    price: 18000,
-    oldPrice: 22000,
-    discount: 18,
-    stock: 15,
-    rating: 4.7,
-    reviews: 100,
-    isNew: true,
-  },
-  {
-    id: 18,
-    name: "Modern Table Lamp",
-    category: "Home & Kitchen",
-    image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600",
-    description: "Elegant modern table lamp for home decoration.",
-    price: 4500,
-    oldPrice: 6000,
-    discount: 25,
-    stock: 22,
-    rating: 4.6,
-    reviews: 55,
-    isNew: false,
-  },
-
-  // BOOKS
-  {
-    id: 19,
-    name: "Clean Code",
-    category: "Books",
-    image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=600",
-    description: "A practical guide to writing clean and maintainable code.",
-    price: 3500,
-    oldPrice: 4500,
-    discount: 22,
-    stock: 45,
-    rating: 4.9,
-    reviews: 320,
-    isNew: false,
-  },
-  {
-    id: 20,
-    name: "The Pragmatic Programmer",
-    category: "Books",
-    image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=600",
-    description: "Essential programming principles for software developers.",
-    price: 4200,
-    oldPrice: 5000,
-    discount: 16,
-    stock: 30,
-    rating: 4.8,
-    reviews: 210,
-    isNew: true,
-  },
-
-  // GAMING & LEISURE
-  {
-    id: 21,
-    name: "PlayStation 5",
-    category: "Gaming & Leisure",
-    image: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=600",
-    description: "Sony PlayStation 5 gaming console.",
-    price: 115000,
-    oldPrice: 130000,
-    discount: 12,
-    stock: 10,
-    rating: 4.9,
-    reviews: 270,
-    isNew: true,
-  },
-  {
-    id: 22,
-    name: "Gaming Controller",
-    category: "Gaming & Leisure",
-    image: "https://images.unsplash.com/photo-1592840496694-26d035b52b48?w=600",
-    description: "Wireless gaming controller with ergonomic design.",
-    price: 8500,
-    oldPrice: 10000,
-    discount: 15,
-    stock: 25,
-    rating: 4.7,
-    reviews: 130,
-    isNew: false,
-  },
-
-  // FOOD
-  {
-    id: 23,
-    name: "Premium Coffee Beans",
-    category: "Food",
-    image: "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=600",
-    description: "Premium roasted coffee beans with rich aroma.",
-    price: 2200,
-    oldPrice: 2800,
-    discount: 21,
-    stock: 60,
-    rating: 4.8,
-    reviews: 80,
-    isNew: true,
-  },
-  {
-    id: 24,
-    name: "Premium Chocolate",
-    category: "Food",
-    image: "https://images.unsplash.com/photo-1548907040-4d42c0e3a3d6?w=600",
-    description: "Delicious premium chocolate gift box.",
-    price: 1800,
-    oldPrice: 2200,
-    discount: 18,
-    stock: 70,
-    rating: 4.7,
-    reviews: 65,
-    isNew: false,
-  },
-
-  // JEWELRY & WATCHES
-  {
-    id: 25,
-    name: "Classic Wrist Watch",
-    category: "Jewelry & Watches",
-    image: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=600",
-    description: "Elegant classic wrist watch with premium design.",
-    price: 22000,
-    oldPrice: 28000,
-    discount: 21,
-    stock: 18,
-    rating: 4.8,
-    reviews: 100,
-    isNew: true,
-  },
-  {
-    id: 26,
-    name: "Silver Bracelet",
-    category: "Jewelry & Watches",
-    image: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600",
-    description: "Elegant silver bracelet with a modern design.",
-    price: 7500,
-    oldPrice: 9500,
-    discount: 21,
-    stock: 20,
-    rating: 4.6,
-    reviews: 70,
-    isNew: false,
-  },
-];
-
-
-
+const API_URL = "http://localhost:8000/api/v1/products";
 const DEFAULT_FILTERS = {
-  category: "All",
-  minPrice: "",
-  maxPrice: "",
-  sort: "default",
+  category: "All", categoryId: null, minPrice: "", maxPrice: "", sort: "default", search: "",
 };
 
-const cloneProducts = (products) =>
-  Array.isArray(products) ? products.map((product) => ({ ...product })) : [];
+const errorMessage = (error) => {
+  const detail = error.response?.data?.detail ?? error.response?.data;
+  return typeof detail === "string" ? detail : detail ? JSON.stringify(detail) : error.message || "Request failed";
+};
 
-const normalizeFilters = (payload = {}) => ({
-  category: payload?.category || "All",
-  minPrice:
-    payload?.minPrice !== null &&
-    payload?.minPrice !== undefined &&
-    String(payload.minPrice).trim() !== ""
-      ? String(payload.minPrice)
-      : "",
-  maxPrice:
-    payload?.maxPrice !== null &&
-    payload?.maxPrice !== undefined &&
-    String(payload.maxPrice).trim() !== ""
-      ? String(payload.maxPrice)
-      : "",
-  sort: payload?.sort || "default",
-});
+export const getVariantPrice = (variant) => {
+  const value = variant?.price;
+  if (value == null || (typeof value !== "number" && typeof value !== "string") ||
+    (typeof value === "string" && !value.trim())) return null;
+  const price = Number(value);
+  return Number.isFinite(price) ? price : null;
+};
 
-/**
- * Applies category, price range, and sort filters to a fresh copy of sourceProducts
- * without mutating the original array or product objects.
- */
-const applyProductFilters = (sourceProducts, filters) => {
-  let products = cloneProducts(sourceProducts);
-  const { category, minPrice, maxPrice, sort } = filters || DEFAULT_FILTERS;
+export const activeVariants = (product) =>
+  (Array.isArray(product?.variants) ? product.variants : [])
+    .filter((variant) => variant && variant.is_active !== false);
 
-  if (category && category !== "All") {
-    products = products.filter((product) => product?.category === category);
+export const getSelectedVariant = (product, selectedId) => {
+  const variants = activeVariants(product);
+  return (selectedId == null ? null : variants.find((v) => String(v.id) === String(selectedId))) ??
+    variants[0] ?? null;
+};
+
+export const getPrice = (product) => {
+  const prices = activeVariants(product).map(getVariantPrice).filter((price) => price !== null);
+  return prices.length ? Math.min(...prices) : null;
+};
+export const getAvailableVariant = (product) => activeVariants(product)
+  .filter((variant) => getVariantPrice(variant) !== null && Number(variant.stock_quantity) > 0)
+  .sort((a, b) => getVariantPrice(a) - getVariantPrice(b))[0] ?? null;
+
+export const normalizeProduct = (product) => {
+  const images = Array.isArray(product.images) ? [...product.images].sort((a, b) => (a.position ?? 0) - (b.position ?? 0)) : [];
+  const image = product.primary_image?.image_url || product.image_url ||
+    (typeof product.image === "string" ? product.image : "") || images[0]?.image_url || "";
+  return {
+    ...product, image, images,
+    category: typeof product.category === "string" ? product.category : product.category?.name || product.category_name || "",
+    variants: Array.isArray(product.variants) ? product.variants : [],
+  };
+};
+
+const applyFilters = (source, filters, serverSearch = false) => {
+  let products = [...source];
+  if (filters.categoryId != null) products = products.filter((p) => String(p.category_id) === String(filters.categoryId));
+  const search = filters.search?.trim().toLowerCase();
+  if (search && !serverSearch) products = products.filter((p) => `${p.name || ""} ${p.description || ""}`.toLowerCase().includes(search));
+  if (filters.minPrice !== "" || filters.maxPrice !== "") {
+    products = products.filter((p) => {
+      const price = getPrice(p);
+      return price !== null && (filters.minPrice === "" || price >= Number(filters.minPrice)) &&
+        (filters.maxPrice === "" || price <= Number(filters.maxPrice));
+    });
   }
-
-  if (minPrice !== "") {
-    const parsedMin = Number(minPrice);
-    if (!Number.isNaN(parsedMin)) {
-      products = products.filter(
-        (product) => Number(product?.price ?? 0) >= parsedMin
-      );
-    }
-  }
-
-  if (maxPrice !== "") {
-    const parsedMax = Number(maxPrice);
-    if (!Number.isNaN(parsedMax)) {
-      products = products.filter(
-        (product) => Number(product?.price ?? 0) <= parsedMax
-      );
-    }
-  }
-
-  if (sort === "low") {
-    products.sort((a, b) => Number(a?.price ?? 0) - Number(b?.price ?? 0));
-  } else if (sort === "high") {
-    products.sort((a, b) => Number(b?.price ?? 0) - Number(a?.price ?? 0));
-  } else if (sort === "name") {
-    products.sort((a, b) =>
-      String(a?.name ?? "").localeCompare(String(b?.name ?? ""))
-    );
-  }
-
+  if (filters.sort === "name") products.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  if (filters.sort === "low" || filters.sort === "high") products.sort((a, b) => {
+    const x = getPrice(a), y = getPrice(b);
+    return x === null ? (y === null ? 0 : 1) : y === null ? -1 : filters.sort === "low" ? x - y : y - x;
+  });
   return products;
 };
 
-const initialAllProducts = cloneProducts(Allproducts);
-const initialBestDeals = cloneProducts(
-  Allproducts.filter((product) => product.discount >= 15)
-);
-const initialNewArrivals = cloneProducts(
-  Allproducts.filter((product) => product.isNew === true)
-);
-
-const initialState = {
-  // Products page independent state
-  Allproducts: initialAllProducts,
-  FilteredProducts: cloneProducts(initialAllProducts),
-  productsFilters: { ...DEFAULT_FILTERS },
-
-  // Best Deals page independent state
-  AllBestDeals: initialBestDeals,
-  BestDealsProducts: cloneProducts(initialBestDeals),
-  bestDealsFilters: { ...DEFAULT_FILTERS },
-
-  // New Arrivals independent state
-  AllNewArrivals: initialNewArrivals,
-  NewArrivalsProducts: cloneProducts(initialNewArrivals),
-  newArrivalsFilters: { ...DEFAULT_FILTERS },
+// Share in-flight detail requests across cards, details and price filtering.
+const detailRequests = new Map();
+const requestDetails = (id) => {
+  const key = String(id);
+  if (!detailRequests.has(key)) {
+    const request = axios.get(`${API_URL}/${id}`).then(({ data }) => {
+      if (data?.id == null) throw new Error("Invalid product details response");
+      return normalizeProduct(data);
+    }).finally(() => detailRequests.delete(key));
+    detailRequests.set(key, request);
+  }
+  return detailRequests.get(key);
 };
 
-const productSlice = createSlice({
-  name: "Product",
-  initialState,
+// Price filters require variants across the matching catalog. Other views request one page.
+export const fetchProducts = createAsyncThunk("products/fetchProducts", async (params = {}, { rejectWithValue, getState }) => {
+  try {
+    const query = { q: params.search || undefined, category_id: params.categoryId ?? undefined,
+      sort_by: params.sortBy || undefined, order: params.order || undefined };
+    const { data } = await axios.get(API_URL, { params: { ...query, page: params.priceCatalog ? 1 : params.page || 1,
+      limit: params.priceCatalog ? 50 : params.limit || 12 } });
+    if (!Array.isArray(data?.items)) throw new Error("Invalid product list response");
+    if (!params.priceCatalog) return data;
+    const pageSize = Number(data.limit) || 50;
+    const pages = Math.ceil((Number(data.total) || data.items.length) / pageSize);
+    const remaining = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) =>
+      axios.get(API_URL, { params: { ...query, page: i + 2, limit: pageSize } }).then((r) => r.data.items)));
+    const seen = new Set();
+    const items = [...data.items, ...remaining.flat()].filter((p) => {
+      if (p.id == null || seen.has(String(p.id))) return false;
+      seen.add(String(p.id)); return true;
+    });
+    const details = getState().Product.details;
+    const complete = [];
+    // Limit concurrent detail requests for large catalogs.
+    for (let i = 0; i < items.length; i += 12) {
+      complete.push(...await Promise.all(items.slice(i, i + 12).map((p) => details[String(p.id)] || requestDetails(p.id))));
+    }
+    return { ...data, items: complete, priceCatalog: true };
+  } catch (error) { return rejectWithValue(errorMessage(error)); }
+}, { condition: (params, { getState }) => {
+  const state = getState().Product;
+  return !state.loading || state.listKey !== JSON.stringify(params);
+} });
 
-  reducers: {
-    // Products page filters (independent)
-    selectCategory: (state, action) => {
-      const rawCategory = action.payload;
-      const category =
-        typeof rawCategory === "object"
-          ? rawCategory?.name || "All"
-          : rawCategory || "All";
-      const normalized = normalizeFilters({
-        ...DEFAULT_FILTERS,
-        category,
-      });
-      state.productsFilters = normalized;
-      state.FilteredProducts = applyProductFilters(state.Allproducts, normalized);
-    },
+export const fetchNewArrivals = createAsyncThunk("products/arrivals", async (_, { rejectWithValue }) => {
+  try {
+    const { data } = await axios.get(API_URL, { params: { page: 1, limit: 12, sort_by: "created_at", order: "desc" } });
+    if (!Array.isArray(data?.items)) throw new Error("Invalid product list response");
+    return data.items;
+  } catch (error) { return rejectWithValue(errorMessage(error)); }
+}, { condition: (_, { getState }) => !getState().Product.arrivalsLoading });
 
-    filterProducts: (state, action) => {
-      const normalized = normalizeFilters(action.payload);
-      state.productsFilters = normalized;
-      state.FilteredProducts = applyProductFilters(state.Allproducts, normalized);
-    },
+export const fetchProductDetails = createAsyncThunk("products/details", async (id, { rejectWithValue }) => {
+  try {
+    return await requestDetails(id);
+  } catch (error) { return rejectWithValue(errorMessage(error)); }
+}, { condition: (id, { getState }) => {
+  const status = getState().Product.detailStatus[String(id)];
+  return status !== "loading" && status !== "ready";
+} });
 
-    resetFilters: (state) => {
-      state.productsFilters = { ...DEFAULT_FILTERS };
-      state.FilteredProducts = cloneProducts(state.Allproducts);
-    },
-
-    // Best Deals page filters (independent)
-    filterBestDeals: (state, action) => {
-      const normalized = normalizeFilters(action.payload);
-      state.bestDealsFilters = normalized;
-      state.BestDealsProducts = applyProductFilters(
-        state.AllBestDeals,
-        normalized
-      );
-    },
-
-    resetBestDealsFilters: (state) => {
-      state.bestDealsFilters = { ...DEFAULT_FILTERS };
-      state.BestDealsProducts = cloneProducts(state.AllBestDeals);
-    },
-
-    // New Arrivals filters (independent)
-    filterNewArrivals: (state, action) => {
-      const normalized = normalizeFilters(action.payload);
-      state.newArrivalsFilters = normalized;
-      state.NewArrivalsProducts = applyProductFilters(
-        state.AllNewArrivals,
-        normalized
-      );
-    },
-
-    resetNewArrivalsFilters: (state) => {
-      state.newArrivalsFilters = { ...DEFAULT_FILTERS };
-      state.NewArrivalsProducts = cloneProducts(state.AllNewArrivals);
-    },
-  },
+export const uploadProductImage = createAsyncThunk("Product/uploadProductImage", async (
+  { productId, file, alt_text = "", position = 0 }, { rejectWithValue }
+) => {
+  try {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("alt_text", alt_text);
+    form.append("position", String(position));
+    const { data } = await axios.post(`${API_URL}/${productId}/images`, form);
+    return { productId, data };
+  } catch (error) { return rejectWithValue(errorMessage(error)); }
 });
 
-export const {
-  selectCategory,
-  filterProducts,
-  resetFilters,
-  filterBestDeals,
-  resetBestDealsFilters,
-  filterNewArrivals,
-  resetNewArrivalsFilters,
-} = productSlice.actions;
+// Product fields and variants have separate documented endpoints.
+export const saveProduct = createAsyncThunk("products/save", async (
+  { id, fields, image, imagePosition = 0, variants = [] }, { rejectWithValue, dispatch }
+) => {
+  let productId = id;
+  let imageUploaded = false;
+  const completedVariants = [];
+  try {
+    if (id == null) {
+      const { data } = await axios.post(API_URL, fields);
+      productId = data?.id;
+      if (productId == null) throw new Error("Created product response has no ID");
+    } else if (Object.keys(fields).length) {
+      await axios.patch(`${API_URL}/${id}`, fields);
+    }
+    if (image) {
+      await dispatch(uploadProductImage({ productId, file: image, position: imagePosition })).unwrap();
+      imageUploaded = true;
+    }
+    for (const variant of variants) {
+      const { id: variantId, ...body } = variant;
+      const response = variantId != null
+        ? await axios.patch(`${API_URL}/${productId}/variants/${variantId}`, body)
+        : await axios.post(`${API_URL}/${productId}/variants`, body);
+      completedVariants.push({ ...body, ...response.data, ...(variantId != null ? { id: variantId } : {}) });
+    }
+    return productId;
+  } catch (error) {
+    return rejectWithValue({ productId, imageUploaded, completedVariants, message: typeof error === "string" ? error : errorMessage(error) });
+  }
+});
 
+export const deleteProductImage = createAsyncThunk("products/deleteImage", async (
+  { productId, imageId }, { rejectWithValue }
+) => {
+  try { await axios.delete(`${API_URL}/${productId}/images/${imageId}`); return { productId, imageId }; }
+  catch (error) { return rejectWithValue(errorMessage(error)); }
+});
+
+export const deleteProduct = createAsyncThunk("products/delete", async (id, { rejectWithValue }) => {
+  try { await axios.delete(`${API_URL}/${id}`); return id; }
+  catch (error) { return rejectWithValue(errorMessage(error)); }
+});
+
+const initialState = {
+  Allproducts: [], FilteredProducts: [], productsFilters: { ...DEFAULT_FILTERS },
+  AllBestDeals: [], BestDealsProducts: [], bestDealsFilters: { ...DEFAULT_FILTERS },
+  AllNewArrivals: [], NewArrivalsProducts: [], newArrivalsFilters: { ...DEFAULT_FILTERS },
+  priceCatalog: false, total: 0, page: 1, limit: 12, loading: false, uploading: false, error: null, uploadError: null,
+  arrivalsLoading: false, arrivalsError: null, details: {}, detailStatus: {}, detailErrors: {}, listRequestId: null, listKey: null, saving: false, saveError: null,
+};
+
+const refresh = (state) => {
+  state.FilteredProducts = applyFilters(state.Allproducts, state.productsFilters, true);
+  state.NewArrivalsProducts = applyFilters(state.AllNewArrivals, state.newArrivalsFilters);
+  // No deal indicator is documented in the product contract.
+  state.BestDealsProducts = applyFilters(state.AllBestDeals, state.bestDealsFilters);
+};
+const setFilters = (state, key, payload) => {
+  const patch = { ...payload };
+  if ("category" in patch && !("categoryId" in patch)) {
+    patch.categoryId = typeof patch.category === "object" ? patch.category?.id ?? null : null;
+    patch.category = typeof patch.category === "object" ? patch.category?.name || "All" : patch.category;
+  }
+  state[key] = { ...state[key], ...patch };
+  refresh(state);
+};
+const productSlice = createSlice({
+  name: "Product", initialState,
+  reducers: {
+    selectCategory: (state, action) => {
+      const category = action.payload;
+      state.productsFilters = { ...DEFAULT_FILTERS,
+        category: typeof category === "object" ? category?.name || "All" : category || "All",
+        categoryId: typeof category === "object" ? category?.id ?? null : null };
+      refresh(state);
+    },
+    filterProducts: (state, action) => setFilters(state, "productsFilters", action.payload),
+    resetFilters: (state) => { state.productsFilters = { ...DEFAULT_FILTERS }; refresh(state); },
+    filterBestDeals: (state, action) => setFilters(state, "bestDealsFilters", action.payload),
+    resetBestDealsFilters: (state) => { state.bestDealsFilters = { ...DEFAULT_FILTERS }; refresh(state); },
+    filterNewArrivals: (state, action) => setFilters(state, "newArrivalsFilters", action.payload),
+    resetNewArrivalsFilters: (state) => { state.newArrivalsFilters = { ...DEFAULT_FILTERS }; refresh(state); },
+    clearProductError: (state) => { state.error = null; state.uploadError = null; state.saveError = null; },
+    invalidateProduct: (state, action) => {
+      const id = String(action.payload);
+      delete state.details[id]; delete state.detailStatus[id]; delete state.detailErrors[id];
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchProducts.pending, (state, action) => {
+        state.loading = true; state.error = null; state.listRequestId = action.meta.requestId; state.listKey = JSON.stringify(action.meta.arg);
+      })
+      .addCase(fetchProducts.fulfilled, (state, action) => {
+        if (state.listRequestId !== action.meta.requestId) return;
+        state.loading = false;
+        const seen = new Set();
+        state.Allproducts = action.payload.items.filter((p) => {
+          if (p.id == null || seen.has(String(p.id))) return false;
+          seen.add(String(p.id)); return true;
+        }).map((p) => normalizeProduct({ ...p, ...state.details[String(p.id)] }));
+        state.priceCatalog = Boolean(action.payload.priceCatalog);
+        if (state.priceCatalog) {
+          state.Allproducts.forEach((p) => {
+            state.details[String(p.id)] = p; state.detailStatus[String(p.id)] = "ready";
+          });
+        }
+        state.total = action.payload.total ?? state.Allproducts.length;
+        state.page = state.priceCatalog ? 1 : action.payload.page ?? 1;
+        state.limit = state.priceCatalog ? 12 : action.payload.limit ?? 12;
+        refresh(state);
+      })
+      .addCase(fetchProducts.rejected, (state, action) => {
+        if (state.listRequestId !== action.meta.requestId) return;
+        state.loading = false; state.error = action.payload || action.error.message;
+      })
+      .addCase(fetchNewArrivals.pending, (state) => { state.arrivalsLoading = true; state.arrivalsError = null; })
+      .addCase(fetchNewArrivals.fulfilled, (state, action) => {
+        state.arrivalsLoading = false;
+        const seen = new Set();
+        state.AllNewArrivals = action.payload.filter((p) => {
+          if (p.id == null || seen.has(String(p.id))) return false;
+          seen.add(String(p.id)); return true;
+        }).map((p) => normalizeProduct({ ...p, ...state.details[String(p.id)] }));
+        refresh(state);
+      })
+      .addCase(fetchNewArrivals.rejected, (state, action) => {
+        if (action.meta.condition) return;
+        state.arrivalsLoading = false; state.arrivalsError = action.payload || action.error.message;
+      })
+      .addCase(fetchProductDetails.pending, (state, action) => {
+        state.detailStatus[String(action.meta.arg)] = "loading";
+        delete state.detailErrors[String(action.meta.arg)];
+      })
+      .addCase(fetchProductDetails.fulfilled, (state, action) => {
+        const product = action.payload, id = String(product.id);
+        state.details[id] = product; state.detailStatus[id] = "ready";
+        state.Allproducts = state.Allproducts.map((p) => String(p.id) === id ? product : p);
+        state.AllNewArrivals = state.AllNewArrivals.map((p) => String(p.id) === id ? product : p);
+        state.AllBestDeals = state.AllBestDeals.map((p) => String(p.id) === id ? product : p);
+        refresh(state);
+      })
+      .addCase(fetchProductDetails.rejected, (state, action) => {
+        if (action.meta.condition) return;
+        const id = String(action.meta.arg);
+        state.detailStatus[id] = "error"; state.detailErrors[id] = action.payload || action.error.message;
+      })
+      .addCase(uploadProductImage.pending, (state) => { state.uploading = true; state.uploadError = null; })
+      .addCase(uploadProductImage.fulfilled, (state) => { state.uploading = false; })
+      .addCase(uploadProductImage.rejected, (state, action) => { state.uploading = false; state.uploadError = action.payload || action.error.message; })
+      .addCase(saveProduct.pending, (state) => { state.saving = true; state.saveError = null; })
+      .addCase(saveProduct.fulfilled, (state, action) => {
+        state.saving = false;
+        const id = String(action.payload);
+        delete state.details[id]; delete state.detailStatus[id];
+      })
+      .addCase(saveProduct.rejected, (state, action) => {
+        state.saving = false; state.saveError = action.payload?.message || action.error.message;
+      })
+      .addCase(deleteProduct.fulfilled, (state, action) => {
+        const id = String(action.payload);
+        state.Allproducts = state.Allproducts.filter((p) => String(p.id) !== id);
+        delete state.details[id]; delete state.detailStatus[id]; refresh(state);
+      })
+      .addCase(deleteProduct.rejected, (state, action) => { state.saveError = action.payload || action.error.message; });
+  },
+});
+export const { selectCategory, filterProducts, resetFilters, filterBestDeals, resetBestDealsFilters,
+  filterNewArrivals, resetNewArrivalsFilters, clearProductError, invalidateProduct } = productSlice.actions;
 export default productSlice.reducer;

@@ -1,140 +1,124 @@
 
-import { ShoppingCart, Heart } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import { selectCategory } from "../redux/slace/Product";
+import { ShoppingCart, Heart, Package } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+
 import { addToCart } from "../redux/slace/Cart";
+import { getAvailableVariant, getPrice } from "../redux/slace/Product";
+import { toggleWishlist } from "../redux/slace/Wishlist";
 import { showToast } from "../utils/toast";
 
-const ProductCard = ({ offer }) => {
-  const navigate = useNavigate();
+const ProductCard = ({ product }) => {
   const dispatch = useDispatch();
+  const wishlist = useSelector((state) => state.Wishlist.items);
 
-  if (!offer) return null;
+  if (!product) return null;
 
-  const productId = offer._id ?? offer.id;
-  const hasProductId =
-    productId !== undefined &&
-    productId !== null &&
-    String(productId).trim() !== "";
-  const productUrl = hasProductId
-    ? `/product/${encodeURIComponent(String(productId).trim())}`
-    : null;
+  const productId = product.id;
 
-  const handleCardClick = (e) => {
-    if (!productUrl) return;
-    if (e.target.closest("a, button")) return;
-    navigate(productUrl);
+  // IMAGE
+  const image =
+    product.primary_image?.image_url ||
+    [...(product.images || [])]
+      .sort((a, b) => a.position - b.position)[0]?.image_url ||
+    product.image || "";
+
+  // CATEGORY
+  const category =
+    product.category?.name ||
+    product.category ||
+    "Uncategorized";
+
+  const availableVariant = getAvailableVariant(product);
+  const price = getPrice(product);
+  const totalStock = (product.variants || []).filter((v) => v.is_active !== false)
+    .reduce((sum, v) => sum + Math.max(0, Number(v.stock_quantity) || 0), 0);
+  const saved = wishlist.some((p) => String(p.id) === String(productId));
+  const handleAddToCart = () => {
+    if (product.is_active === false || !availableVariant) return;
+    dispatch(addToCart({ ...product, productId, variantId: availableVariant.id,
+      selectedVariant: availableVariant, price: Number(availableVariant.price),
+      stock_quantity: availableVariant.stock_quantity, cartQuantity: 1 }));
+    showToast("Product added to cart", "success");
   };
-
-  const handleCategoryClick = (e) => {
-    e.stopPropagation();
-    if (!offer.category) return;
-    dispatch(selectCategory(offer.category));
-    navigate("/products", { state: { selectedCategory: offer.category } });
-  };
-
-  const handleAddToCart = (e) => {
-    e.stopPropagation();
-    const stockValue =
-      offer.stock ?? offer.countInStock ?? offer.quantityInStock;
-    const isOutOfStock =
-      stockValue !== undefined &&
-      stockValue !== null &&
-      Number.isFinite(Number(stockValue)) &&
-      Number(stockValue) <= 0;
-
-    if (isOutOfStock) {
-      showToast(`${offer.name || "Product"} is out of stock.`, "error");
-      return;
-    }
-
-    dispatch(addToCart(offer));
-    showToast(`${offer.name || "Product"} added to cart!`, "success");
+  const handleWishlist = () => {
+    dispatch(toggleWishlist(product));
+    showToast(saved ? "Removed from wishlist" : "Added to wishlist", "info");
   };
 
   return (
-    <div
-      onClick={handleCardClick}
-      className="group cursor-pointer overflow-hidden rounded-2xl border border-gray-100 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl"
-    >
-      {/* Image */}
-      <div className="relative overflow-hidden">
-        {productUrl ? (
-          <Link to={productUrl} className="block cursor-pointer">
-            <img
-              src={offer.image}
-              alt={offer.name}
-              loading="lazy"
-              className="h-40 w-full object-cover transition duration-500 group-hover:scale-105 sm:h-52"
-            />
-          </Link>
-        ) : (
-          <img
-            src={offer.image}
-            alt={offer.name}
-            loading="lazy"
-            className="h-40 w-full object-cover transition duration-500 group-hover:scale-105 sm:h-52"
-          />
-        )}
+    <div className="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
 
-        <span className="pointer-events-none absolute left-2 top-2 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white sm:left-3 sm:top-3">
-          -{offer.discount ?? 0}%
-        </span>
+      {/* PRODUCT IMAGE */}
+      <div className="relative h-56 overflow-hidden bg-gray-50">
 
-        {/* Wishlist Icon */}
+        <Link to={`/product/${productId}`}>
+          {image ? (
+            <img src={image} alt={product.name || "Product"}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
+          ) : (
+            <div className="flex h-56 items-center justify-center"><Package size={40} className="text-gray-300" /></div>
+          )}
+        </Link>
+
+        {/* WISHLIST */}
         <button
           type="button"
-          onClick={(e) => e.stopPropagation()}
-          className="absolute right-2 top-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white shadow-md transition hover:bg-emerald-50 sm:right-3 sm:top-3"
+          onClick={handleWishlist}
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-gray-600 shadow-sm transition hover:bg-red-50 hover:text-red-500"
           aria-label="Add to wishlist"
         >
-          <Heart size={18} className="text-gray-600 transition hover:text-red-500" />
+          <Heart size={18} className={saved ? "fill-red-500 text-red-500" : ""} />
         </button>
-      </div>
 
-      {/* Content */}
-      <div className="p-3 sm:p-4">
-        {offer.category && (
-          <button
-            type="button"
-            onClick={handleCategoryClick}
-            className="mb-1 block cursor-pointer text-left text-xs font-semibold text-emerald-600 transition hover:underline"
-          >
-            {offer.category}
-          </button>
-        )}
-
-        {productUrl ? (
-          <Link to={productUrl} className="block cursor-pointer">
-            <h3 className="truncate text-sm font-bold text-gray-900 sm:text-base">
-              {offer.name}
-            </h3>
-          </Link>
-        ) : (
-          <h3 className="truncate text-sm font-bold text-gray-900 sm:text-base">
-            {offer.name}
-          </h3>
-        )}
-
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-base font-extrabold text-gray-900 sm:text-lg">
-            {(offer.price ?? 0).toLocaleString()} DA
-          </span>
-
-          <span className="text-xs text-gray-400 line-through sm:text-sm">
-            {(offer.oldPrice ?? 0).toLocaleString()} DA
-          </span>
-        </div>
-
+        {/* ADD TO CART */}
         <button
           type="button"
           onClick={handleAddToCart}
-          className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0B2E26] py-2.5 text-xs font-bold text-white transition hover:bg-emerald-600 sm:py-3 sm:text-sm"
+          disabled={!availableVariant || product.is_active === false}
+          className="absolute bottom-3 left-3 right-3 flex translate-y-2 items-center justify-center gap-2 rounded-xl bg-[#0B2E26] px-4 py-3 text-sm font-semibold text-white opacity-0 transition-all duration-300 hover:bg-[#00A86B] disabled:cursor-not-allowed disabled:bg-gray-400 group-hover:translate-y-0 group-hover:opacity-100"
         >
-          <ShoppingCart size={16} />
+          <ShoppingCart size={17} />
           Add to Cart
         </button>
+      </div>
+
+      {/* PRODUCT INFORMATION */}
+      <div className="p-4">
+
+        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-[#00A86B]">
+          {category}
+        </p>
+
+        <Link to={`/product/${productId}`}>
+          <h3 className="mb-2 line-clamp-2 min-h-10 font-semibold text-gray-800 transition hover:text-[#00A86B]">
+            {product.name || "Unnamed Product"}
+          </h3>
+        </Link>
+
+        {/* PRICE */}
+        <div className="flex items-center gap-2">
+
+          {price !== null ? (
+            <span className="text-lg font-bold text-[#0B2E26]">
+              {price.toLocaleString("en-US")} DA
+            </span>
+          ) : (
+            <span className="text-sm font-medium text-gray-400">
+              Price unavailable
+            </span>
+          )}
+
+        </div>
+
+        {/* STOCK */}
+        <p className="mt-2 text-xs text-gray-500">
+          {totalStock > 0
+            ? `${totalStock} available`
+            : "Out of stock"}
+        </p>
+
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ export const SHIPPING_COST = 500;
 
 // Get product ID whether it comes from MongoDB or local data
 const getProductId = (product) =>
-  String(product?._id ?? product?.id ?? "").trim();
+  String(product?.productId ?? product?.id ?? product?._id ?? "").trim();
 
 const normalizeOption = (value) =>
   value === undefined || value === null ? "" : String(value).trim();
@@ -15,6 +15,8 @@ const createCartItemId = (product) => {
   const size = normalizeOption(product?.selectedSize ?? product?.size);
   const option = normalizeOption(product?.selectedOption ?? product?.option);
 
+  if (product?.variantId != null) return `${productId}_${product.variantId}`;
+
   return option
     ? `${productId}_${color}_${size}_${option}`
     : `${productId}_${color}_${size}`;
@@ -22,7 +24,7 @@ const createCartItemId = (product) => {
 
 const getMaxStock = (item) => {
   const stockValue =
-    item?.stock ?? item?.countInStock ?? item?.quantityInStock;
+    item?.stock_quantity ?? item?.stock ?? item?.countInStock ?? item?.quantityInStock;
 
   const hasStockLimit =
     stockValue !== undefined &&

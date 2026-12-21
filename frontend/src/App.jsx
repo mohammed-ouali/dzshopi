@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { resetFilters, selectCategory } from "./redux/slace/Product";
+import { resetFilters, selectCategory, filterProducts } from "./redux/slace/Product";
 
 import Navbar from "./components/NavBar";
 import Footer from "./components/Footer";
@@ -18,6 +18,7 @@ import Wishlist from "../pages/Wishlist";
 import Orders from "../pages/Orders";
 import Settings from "../pages/Settings";
 import Cart from "../pages/Cart";
+import AdminProducts from "../pages/AdminProducts";
 import ProductDetailsPage from "../pages/ProductDetailsPage";
 
 
@@ -36,7 +37,10 @@ function ProductsFilterRouteSync() {
     const stateCategory = location.state?.selectedCategory;
 
     if (currentPathname === "/products") {
-      if (stateCategory) {
+      if (searchParams.has("search")) {
+        dispatch(resetFilters());
+        dispatch(filterProducts({ search: searchParams.get("search") }));
+      } else if (stateCategory) {
         dispatch(selectCategory(stateCategory));
       } else if (queryCategory) {
         dispatch(selectCategory(queryCategory));
@@ -66,6 +70,7 @@ const App = () => {
 
         <Routes>
           <Route path="/" element={<Home/>} />
+          <Route path="/admin/products" element={<AdminProducts />} />
           <Route path="/products" element={<Products />} />
           <Route path="/product/:id" element={<ProductDetailsPage />} />
           <Route path="/best-deals" element={<BestDeals />} />

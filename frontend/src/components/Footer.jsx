@@ -218,8 +218,8 @@ const Footer = () => {
                   <li key={category.id ?? category.name}>
                     <Link
                       to="/products"
-                      state={{ selectedCategory: category.name }}
-                      onClick={() => dispatch(selectCategory(category.name))}
+                      state={{ selectedCategory: category }}
+                      onClick={() => dispatch(selectCategory(category))}
                       className="cursor-pointer hover:text-[#00A86B] transition duration-300"
                     >
                       {category.name}

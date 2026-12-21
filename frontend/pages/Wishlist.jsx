@@ -1,9 +1,10 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import { selectCategory } from "../src/redux/slace/Product";
+import { useDispatch, useSelector } from "react-redux";
+import { selectCategory, getAvailableVariant, getPrice } from "../src/redux/slace/Product";
 import { addToCart as addItemToCart } from "../src/redux/slace/Cart";
+import { removeWishlist, clearWishlist as clearWishlistAction } from "../src/redux/slace/Wishlist";
 import { showToast } from "../src/utils/toast";
 import {
   Heart,
@@ -16,79 +17,23 @@ import {
   HeartOff,
 } from "lucide-react";
 
-// Temporary wishlist products
-// Replace these products with your Redux wishlist later.
-const initialWishlist = [
-  {
-    id: 1,
-    name: "Wireless Headphones",
-    category: "Electronics",
-    price: 8500,
-    oldPrice: 10500,
-    image:
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
-    inStock: true,
-  },
-  {
-    id: 2,
-    name: "Smart Watch Series 8",
-    category: "Electronics",
-    price: 12500,
-    oldPrice: 15000,
-    image:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
-    inStock: true,
-  },
-  {
-    id: 3,
-    name: "Modern Backpack",
-    category: "Fashion",
-    price: 4200,
-    oldPrice: 5200,
-    image:
-      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600",
-    inStock: true,
-  },
-  {
-    id: 4,
-    name: "Premium Camera",
-    category: "Electronics",
-    price: 68000,
-    oldPrice: null,
-    image:
-      "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600",
-    inStock: false,
-  },
-];
-
 export default function Wishlist() {
   const dispatch = useDispatch();
-  const [wishlist, setWishlist] = useState(initialWishlist);
+  const wishlist = useSelector((state) => state.Wishlist.items);
   const [cartMessage, setCartMessage] = useState("");
-
-  const removeFromWishlist = (id) => {
-    setWishlist((current) =>
-      current.filter((product) => product.id !== id)
-    );
-  };
-
+  const removeFromWishlist = (id) => dispatch(removeWishlist(id));
+  const clearWishlist = () => dispatch(clearWishlistAction());
   const addToCart = (product) => {
-    if (!product?.inStock) {
-      showToast(`${product?.name || "Product"} is out of stock.`, "error");
+    const variant = getAvailableVariant(product);
+    if (!variant || product.is_active === false) {
+      showToast("Product is out of stock.", "error");
       return;
     }
-
-    dispatch(addItemToCart(product));
+    dispatch(addItemToCart({ ...product, productId: product.id, variantId: variant.id,
+      selectedVariant: variant, price: Number(variant.price), stock_quantity: variant.stock_quantity }));
     showToast(`${product.name} added to cart!`, "success");
     setCartMessage(`${product.name} added to cart!`);
-
-    setTimeout(() => {
-      setCartMessage("");
-    }, 2500);
-  };
-
-  const clearWishlist = () => {
-    setWishlist([]);
+    setTimeout(() => setCartMessage(""), 2500);
   };
 
   const formatPrice = (price) => {
@@ -199,7 +144,7 @@ export default function Wishlist() {
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
 
-                    {!product.inStock && (
+                    {(!getAvailableVariant(product) || product.is_active === false) && (
                       <div className="absolute inset-0 flex items-center justify-center bg-black/40">
                         <span className="rounded-full bg-white px-3 py-2 text-[10px] font-bold text-gray-700">
                           OUT OF STOCK
@@ -213,8 +158,8 @@ export default function Wishlist() {
 
                     <Link
                       to="/products"
-                      state={{ selectedCategory: product.category }}
-                      onClick={() => dispatch(selectCategory(product.category))}
+                      state={{ selectedCategory: { id: product.category_id, name: product.category } }}
+                      onClick={() => dispatch(selectCategory({ id: product.category_id, name: product.category }))}
                       className="inline-block cursor-pointer text-[10px] font-bold uppercase tracking-[1.5px] text-[#00A86B] transition hover:underline"
                     >
                       {product.category}
@@ -228,7 +173,7 @@ export default function Wishlist() {
 
                     <div className="mt-3 flex flex-wrap items-center gap-3">
                       <span className="text-lg font-black text-[#10251D]">
-                        {formatPrice(product.price)}
+                        {getPrice(product) === null ? "Price unavailable" : formatPrice(getPrice(product))}
                       </span>
 
                       {product.oldPrice && (
@@ -241,19 +186,19 @@ export default function Wishlist() {
                     <div className="mt-3 flex items-center gap-2">
                       <span
                         className={`h-2 w-2 rounded-full ${
-                          product.inStock
+                          Boolean(getAvailableVariant(product)) && product.is_active !== false
                             ? "bg-emerald-500"
                             : "bg-red-400"
                         }`}
                       />
                       <span
                         className={`text-xs font-medium ${
-                          product.inStock
+                          Boolean(getAvailableVariant(product)) && product.is_active !== false
                             ? "text-emerald-600"
                             : "text-red-500"
                         }`}
                       >
-                        {product.inStock ? "In Stock" : "Out of Stock"}
+                        {Boolean(getAvailableVariant(product)) && product.is_active !== false ? "In Stock" : "Out of Stock"}
                       </span>
                     </div>
 
@@ -264,7 +209,7 @@ export default function Wishlist() {
 
                     <button
                       onClick={() => addToCart(product)}
-                      disabled={!product.inStock}
+                      disabled={!getAvailableVariant(product) || product.is_active === false}
                       className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#002d22] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#00A86B] disabled:cursor-not-allowed disabled:bg-gray-300 sm:flex-none"
                     >
                       <ShoppingCart size={16} />
@@ -316,7 +261,7 @@ export default function Wishlist() {
               <div className="mt-4 flex items-center justify-between text-sm">
                 <span className="text-gray-500">Available Products</span>
                 <span className="font-bold text-emerald-600">
-                  {wishlist.filter((product) => product.inStock).length}
+                  {wishlist.filter((product) => Boolean(getAvailableVariant(product)) && product.is_active !== false).length}
                 </span>
               </div>
 
