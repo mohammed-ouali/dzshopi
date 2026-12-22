@@ -12,11 +12,13 @@ from app.modules.products.exceptions import (
 )
 from app.modules.products.models import Product, ProductImage, ProductVariant
 from app.modules.products.repository import (
+    ProductCardRepository,
     ProductImageRepository,
     ProductRepository,
     ProductVariantRepository,
 )
 from app.modules.products.schemas import (
+    ProductCardResponse,
     ProductCreate,
     ProductImageCreate,
     ProductImageUpdate,
@@ -34,18 +36,21 @@ class ProductService:
         product_repository: ProductRepository,
         variant_repository: ProductVariantRepository,
         image_repository: ProductImageRepository,
+        product_card_repository: ProductCardRepository,
         category_repository: CategoryRepository,
         storage: ImageKitStorage | None = None,
     ) -> None:
         self.product_repository = product_repository
         self.variant_repository = variant_repository
         self.image_repository = image_repository
+        self.product_card_repository = product_card_repository
         self.category_repository = category_repository
         self.storage = storage or default_storage
 
     async def _ensure_active_category(self, category_id: int) -> None:
         category = await self.category_repository.get_by_id(category_id)
         if category is None or not category.is_active:
+            logger.warning("category_id=%s reason=category_not_found", category_id)
             raise CategoryNotFound()
 
     # Products
@@ -56,6 +61,7 @@ class ProductService:
             load_relations=True,
         )
         if product is None or not product.is_active:
+            logger.warning("product_id=%s reason=product_not_found", product_id)
             raise ProductNotFound()
         return product
 
@@ -78,6 +84,58 @@ class ProductService:
             order=order,
             is_active=is_active,
         )
+
+    # Product Cards
+
+    def create_product_card(self, product: Product) -> ProductCardResponse:
+        sorted_images = sorted(
+            product.images,
+            key=lambda img: (img.position, img.id),
+        )
+        sorted_variants = sorted(
+            product.variants,
+            key=lambda variant: variant.id,
+        )
+        return ProductCardResponse(
+            id=product.id,
+            name=product.name,
+            description=product.description,
+            is_active=product.is_active,
+            category_id=product.category_id,
+            image_urls=[img.image_url for img in sorted_images],
+            variant_stock_quantities=[variant.stock_quantity for variant in sorted_variants],
+            variant_prices=[variant.price for variant in sorted_variants],
+            variant_attributes=[variant.attributes for variant in sorted_variants],
+            variant_is_active=[variant.is_active for variant in sorted_variants],
+        )
+
+    async def get_product_card(self, product_id: int) -> ProductCardResponse:
+        product = await self.product_card_repository.get_by_id(product_id)
+        if product is None or not product.is_active:
+            logger.warning("product_id=%s reason=product_not_found", product_id)
+            raise ProductNotFound()
+        return self.create_product_card(product)
+
+    async def get_product_cards(
+        self,
+        page: int = 1,
+        limit: int = 10,
+        q: str | None = None,
+        category_id: int | None = None,
+        sort_by: str | None = None,
+        order: str | None = None,
+        is_active: bool | None = True,
+    ) -> tuple[list[ProductCardResponse], int]:
+        products, total = await self.product_card_repository.get_all(
+            page=page,
+            limit=limit,
+            q=q,
+            category_id=category_id,
+            sort_by=sort_by,
+            order=order,
+            is_active=is_active,
+        )
+        return [self.create_product_card(product) for product in products], total
 
     async def create_product(self, data: ProductCreate) -> Product:
         await self._ensure_active_category(data.category_id)
@@ -137,6 +195,11 @@ class ProductService:
         await self.get_product(product_id)
         variant = await self.variant_repository.get_by_id(variant_id, product_id)
         if variant is None or not variant.is_active:
+            logger.warning(
+                "product_id=%s variant_id=%s reason=product_variant_not_found",
+                product_id,
+                variant_id,
+            )
             raise ProductVariantNotFound()
         return variant
 
@@ -148,6 +211,11 @@ class ProductService:
         await self.get_product(product_id)
         existing = await self.variant_repository.get_by_sku(data.sku)
         if existing is not None:
+            logger.warning(
+                "product_id=%s sku=%s reason=product_variant_sku_already_exists",
+                product_id,
+                data.sku,
+            )
             raise ProductVariantSKUAlreadyExists()
 
         variant = ProductVariant(
@@ -174,6 +242,12 @@ class ProductService:
         if "sku" in update_data and update_data["sku"] != variant.sku:
             existing = await self.variant_repository.get_by_sku(update_data["sku"])
             if existing is not None:
+                logger.warning(
+                    "product_id=%s variant_id=%s sku=%s reason=product_variant_sku_already_exists",
+                    product_id,
+                    variant_id,
+                    update_data["sku"],
+                )
                 raise ProductVariantSKUAlreadyExists()
 
         for field, value in update_data.items():
@@ -263,6 +337,11 @@ class ProductService:
         await self.get_product(product_id)
         image = await self.image_repository.get_by_id(image_id, product_id)
         if image is None:
+            logger.warning(
+                "product_id=%s image_id=%s reason=product_image_not_found",
+                product_id,
+                image_id,
+            )
             raise ProductImageNotFound()
 
         update_data = data.model_dump(exclude_unset=True)
@@ -277,6 +356,11 @@ class ProductService:
         await self.get_product(product_id)
         image = await self.image_repository.get_by_id(image_id, product_id)
         if image is None:
+            logger.warning(
+                "product_id=%s image_id=%s reason=product_image_not_found",
+                product_id,
+                image_id,
+            )
             raise ProductImageNotFound()
 
         file_id = image.imagekit_file_id

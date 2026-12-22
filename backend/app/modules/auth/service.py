@@ -1,3 +1,5 @@
+import logging
+
 from app.core.exceptions import InvalidTokenException
 from app.core.security import (
     create_access_token,
@@ -10,6 +12,8 @@ from app.modules.auth.schemas import LoginRequest, RefreshRequest, RegisterReque
 from app.modules.users.repository import UserRepository
 from app.modules.users.schemas import UserResponse
 from app.modules.users.service import UserService
+
+logger = logging.getLogger(__name__)
 
 
 class AuthService:
@@ -31,6 +35,7 @@ class AuthService:
             or not user.is_active
             or not verify_password(payload.password, user.password_hash)
         ):
+            logger.warning("action=login email=%s reason=invalid_credentials", payload.email)
             raise InvalidCredentials()
 
         access_token = create_access_token(subject=str(user.id))
@@ -44,15 +49,21 @@ class AuthService:
         decoded = decode_token(payload.refresh_token, expected_type="refresh")
         subject = decoded.get("sub")
         if not subject:
+            logger.warning("action=refresh reason=missing_token_subject")
             raise InvalidTokenException("Token subject is missing.")
 
         try:
             user_id = int(subject)
         except ValueError as exc:
+            logger.warning("action=refresh reason=invalid_token_subject")
             raise InvalidTokenException("Invalid token subject.") from exc
 
         user = await self.user_repository.get_by_id(user_id)
         if not user or not user.is_active:
+            logger.warning(
+                "action=refresh user_id=%s reason=user_not_found_or_inactive",
+                user_id,
+            )
             raise InvalidTokenException("User not found or inactive.")
 
         access_token = create_access_token(subject=str(user.id))

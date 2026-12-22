@@ -5,7 +5,7 @@ from httpx import AsyncClient
 
 from app.core.exceptions import StorageError
 from app.modules.products.schemas import (
-    ProductDetailResponse,
+    ProductCardResponse,
     ProductImageResponse,
     ProductResponse,
     ProductVariantResponse,
@@ -125,36 +125,6 @@ async def test_list_products_pagination_and_filters(
         instance=PRODUCTS_URL,
         has_invalid_params=True,
     )
-
-
-@pytest.mark.asyncio
-async def test_get_product_detail_with_variants_and_images(
-    client: AsyncClient,
-    create_category,
-    create_product,
-    mock_storage,
-):
-    mock_storage.upload.return_value = ("https://ik.imagekit.io/test/p1.jpg", "file_001")
-    category = await create_category()
-    product = await create_product(category.id)
-
-    var_resp = await client.post(
-        f"{PRODUCTS_URL}/{product.id}/variants",
-        json={"sku": "SKU-001", "price": "999.99", "stock_quantity": 5},
-    )
-    assert var_resp.status_code == 201
-
-    img_resp = await _upload_image(client, product.id, filename="p1.jpg", position=0)
-    assert img_resp.status_code == 201
-
-    resp = await client.get(f"{PRODUCTS_URL}/{product.id}")
-    assert resp.status_code == 200
-    detail = ProductDetailResponse.model_validate(resp.json())
-    assert detail.id == product.id
-    assert len(detail.variants) == 1
-    assert detail.variants[0].sku == "SKU-001"
-    assert len(detail.images) == 1
-    assert detail.images[0].imagekit_file_id == "file_001"
 
 
 @pytest.mark.asyncio
@@ -592,3 +562,130 @@ async def test_delete_product_image_storage_failure_does_not_rollback_db(
     list_resp = await client.get(f"{PRODUCTS_URL}/{product.id}/images")
     assert list_resp.status_code == 200
     assert list_resp.json() == []
+
+
+# Product Cards
+
+
+@pytest.mark.asyncio
+async def test_list_product_cards_pagination(
+    client: AsyncClient,
+    create_category,
+    create_product,
+    mock_storage,
+):
+    mock_storage.upload.side_effect = [
+        ("https://ik.imagekit.io/test/card1.jpg", "card_ik_1"),
+        ("https://ik.imagekit.io/test/card2.jpg", "card_ik_2"),
+    ]
+    cat1 = await create_category(name="Phones")
+    cat2 = await create_category(name="Laptops")
+
+    p1 = await create_product(cat1.id, name="Phone Alpha", description="Fast phone")
+    p2 = await create_product(cat1.id, name="Phone Beta", description="Camera phone")
+    await create_product(cat2.id, name="Laptop Pro", description="Work laptop")
+
+    await client.post(
+        f"{PRODUCTS_URL}/{p1.id}/variants",
+        json={
+            "sku": "CARD-P1-V1",
+            "price": "499.99",
+            "stock_quantity": 7,
+            "attributes": {"color": "black"},
+        },
+    )
+    await _upload_image(client, p1.id, filename="card1.jpg", position=0)
+    await _upload_image(client, p2.id, filename="card2.jpg", position=0)
+
+    resp = await client.get(f"{PRODUCTS_URL}/cards", params={"page": 1, "limit": 2})
+    assert resp.status_code == 200
+    page = PaginatedResponse[ProductCardResponse].model_validate(resp.json())
+    assert page.total == 3
+    assert page.page == 1
+    assert page.limit == 2
+    assert len(page.items) == 2
+
+    first_card = page.items[0]
+    assert first_card.id == p1.id
+    assert first_card.name == "Phone Alpha"
+    assert first_card.category_id == cat1.id
+    assert first_card.image_urls == ["https://ik.imagekit.io/test/card1.jpg"]
+    assert first_card.variant_prices == [Decimal("499.99")]
+    assert first_card.variant_stock_quantities == [7]
+    assert first_card.variant_attributes == [{"color": "black"}]
+    assert first_card.variant_is_active == [True]
+
+
+@pytest.mark.asyncio
+async def test_get_product_card_by_id(
+    client: AsyncClient,
+    create_category,
+    create_product,
+    mock_storage,
+):
+    mock_storage.upload.side_effect = [
+        ("https://ik.imagekit.io/test/second.jpg", "single_ik_2"),
+        ("https://ik.imagekit.io/test/first.jpg", "single_ik_1"),
+    ]
+    category = await create_category(name="Accessories")
+    product = await create_product(
+        category.id,
+        name="Wireless Headphones",
+        description="Noise cancelling",
+    )
+
+    v1_resp = await client.post(
+        f"{PRODUCTS_URL}/{product.id}/variants",
+        json={
+            "sku": "CARD-S-1",
+            "price": "199.99",
+            "stock_quantity": 10,
+            "attributes": {"color": "black"},
+        },
+    )
+    assert v1_resp.status_code == 201
+    v2_resp = await client.post(
+        f"{PRODUCTS_URL}/{product.id}/variants",
+        json={
+            "sku": "CARD-S-2",
+            "price": "149.99",
+            "stock_quantity": 0,
+            "attributes": {"color": "white"},
+            "is_active": False,
+        },
+    )
+    assert v2_resp.status_code == 201
+
+    img1 = await _upload_image(client, product.id, filename="second.jpg", position=2)
+    assert img1.status_code == 201
+    img2 = await _upload_image(client, product.id, filename="first.jpg", position=0)
+    assert img2.status_code == 201
+
+    resp = await client.get(f"{PRODUCTS_URL}/cards/{product.id}")
+    assert resp.status_code == 200
+    card = ProductCardResponse.model_validate(resp.json())
+    assert card.id == product.id
+    assert card.name == "Wireless Headphones"
+    assert card.description == "Noise cancelling"
+    assert card.is_active is True
+    assert card.category_id == category.id
+    assert card.image_urls == [
+        "https://ik.imagekit.io/test/first.jpg",
+        "https://ik.imagekit.io/test/second.jpg",
+    ]
+    assert card.variant_prices == [Decimal("199.99"), Decimal("149.99")]
+    assert card.variant_stock_quantities == [10, 0]
+    assert card.variant_attributes == [{"color": "black"}, {"color": "white"}]
+    assert card.variant_is_active == [True, False]
+
+
+@pytest.mark.asyncio
+async def test_get_nonexistent_product_card_returns_404(client: AsyncClient):
+    resp = await client.get(f"{PRODUCTS_URL}/cards/999999")
+    assert_problem_details(
+        resp,
+        status_code=404,
+        title="Product Not Found",
+        instance=f"{PRODUCTS_URL}/cards/999999",
+        has_invalid_params=False,
+    )
