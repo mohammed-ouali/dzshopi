@@ -87,6 +87,21 @@ class ProductResponse(ProductBase):
     model_config = ConfigDict(from_attributes=True)
 
 
+class ProductCardResponse(BaseModel):
+    id: int
+    name: str
+    description: str | None = None
+    is_active: bool
+    category_id: int
+    image_urls: list[str] = Field(default_factory=list)
+    variant_stock_quantities: list[int] = Field(default_factory=list)
+    variant_prices: list[Decimal] = Field(default_factory=list)
+    variant_attributes: list[dict[str, Any]] = Field(default_factory=list)
+    variant_is_active: list[bool] = Field(default_factory=list)
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class ProductVariantBase(BaseModel):
     sku: str = Field(min_length=1, max_length=100)
     price: Decimal = Field(
@@ -258,8 +273,3 @@ class ProductImageResponse(ProductImageBase):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
-
-
-class ProductDetailResponse(ProductResponse):
-    variants: list[ProductVariantResponse]
-    images: list[ProductImageResponse]

@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.core.exceptions import DomainException
+from app.core.logging import request_id_var
 
 logger = logging.getLogger(__name__)
 
@@ -32,19 +33,15 @@ async def domain_exception_handler(
     request: Request,
     exception: DomainException,
 ) -> JSONResponse:
-    request_id = getattr(request.state, "request_id", "-")
-    log_message = (
-        f"request_id={request_id} "
-        f"method={request.method} "
-        f"path={request.url.path} "
-        f"status_code={exception.status_code} "
-        f"title={exception.title}"
-    )
     if exception.status_code >= 500:
-        logger.error(log_message)
-    else:
-        logger.warning(log_message)
-    request.state.error_logged = True
+        logger.error(
+            "method=%s path=%s status_code=%s title=%s",
+            request.method,
+            request.url.path,
+            exception.status_code,
+            exception.title,
+        )
+        request.state.error_logged = True
 
     problem = ProblemDetails(
         type="about:blank",
@@ -70,16 +67,6 @@ async def domain_exception_handler(
 async def validation_exception_handler(
     request: Request, exception: RequestValidationError
 ) -> JSONResponse:
-    request_id = getattr(request.state, "request_id", "-")
-    logger.warning(
-        f"request_id={request_id} "
-        f"method={request.method} "
-        f"path={request.url.path} "
-        f"status_code={status.HTTP_422_UNPROCESSABLE_CONTENT} "
-        f"title=Validation Error"
-    )
-    request.state.error_logged = True
-
     invalid_params = [
         {"name": "->".join(str(loc) for loc in error["loc"]), "reason": error["msg"]}
         for error in exception.errors()
@@ -103,14 +90,18 @@ async def validation_exception_handler(
 
 async def unhandled_exception_handler(request: Request, exception: Exception) -> JSONResponse:
     request_id = getattr(request.state, "request_id", "-")
-    logger.error(
-        f"request_id={request_id} "
-        f"method={request.method} "
-        f"path={request.url.path} "
-        f"status_code={status.HTTP_500_INTERNAL_SERVER_ERROR} "
-        f"title=Internal Server Error",
-        exc_info=exception,
-    )
+    token = request_id_var.set(request_id)
+    try:
+        logger.error(
+            "method=%s path=%s status_code=%s title=%s",
+            request.method,
+            request.url.path,
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "Internal Server Error",
+            exc_info=exception,
+        )
+    finally:
+        request_id_var.reset(token)
     request.state.error_logged = True
 
     problem = ProblemDetails(

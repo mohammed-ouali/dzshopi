@@ -4,8 +4,8 @@ from fastapi.responses import Response
 from app.core.exception_handlers import ProblemDetails
 from app.modules.products.dependencies import get_product_service
 from app.modules.products.schemas import (
+    ProductCardResponse,
     ProductCreate,
-    ProductDetailResponse,
     ProductImageResponse,
     ProductImageUpdate,
     ProductResponse,
@@ -81,11 +81,90 @@ async def get_products(
     )
 
 
+# Product Cards
+
+
+@router.get(
+    "/cards",
+    summary="List product cards",
+    description=(
+        "Retrieve a paginated list of product cards with image URLs and variant details "
+        "for home page and catalog listings."
+    ),
+    response_model=PaginatedResponse[ProductCardResponse],
+    responses={
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
+    },
+)
+async def get_product_cards(
+    page: int = Query(
+        default=1,
+        ge=1,
+        description="Page number, starting from 1.",
+    ),
+    limit: int = Query(
+        default=10,
+        ge=1,
+        le=100,
+        description="Number of product cards to return per page.",
+    ),
+    q: str | None = Query(
+        default=None,
+        description="Search products by name or description.",
+    ),
+    category_id: int | None = Query(
+        default=None,
+        description="Return only products belonging to this category.",
+    ),
+    sort_by: str | None = Query(
+        default=None,
+        description="Product field used to sort the results.",
+    ),
+    order: str | None = Query(
+        default=None,
+        description="Sort direction for the results.",
+    ),
+    service: ProductService = Depends(get_product_service),
+):
+    items, total = await service.get_product_cards(
+        page=page,
+        limit=limit,
+        q=q,
+        category_id=category_id,
+        sort_by=sort_by,
+        order=order,
+    )
+    return PaginatedResponse[ProductCardResponse](
+        items=items,
+        total=total,
+        page=page,
+        limit=limit,
+    )
+
+
+@router.get(
+    "/cards/{product_id}",
+    summary="Get product card",
+    description="Retrieve a single product card by product ID, including image URLs and variants.",
+    response_model=ProductCardResponse,
+    responses={
+        status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
+    },
+)
+async def get_product_card(
+    product_id: int = Path(
+        description="ID of the product card to retrieve.",
+    ),
+    service: ProductService = Depends(get_product_service),
+):
+    return await service.get_product_card(product_id)
+
+
 @router.get(
     "/{product_id}",
     summary="Get product",
     description="Retrieve a product by ID, including its variants and images.",
-    response_model=ProductDetailResponse,
+    response_model=ProductResponse,
     responses={
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
     },
