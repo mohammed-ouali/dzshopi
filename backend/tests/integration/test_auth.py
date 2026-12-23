@@ -13,8 +13,8 @@ from app.modules.users.repository import UserRepository
 from app.modules.users.schemas import UserResponse
 from tests.helpers import assert_problem_details, user_payload
 
-AUTH_URL = "/api/v1/auth"
-USERS_URL = "/api/v1/users"
+AUTH_URL = "/api/auth"
+USERS_URL = "/api/users"
 
 
 @pytest.mark.asyncio

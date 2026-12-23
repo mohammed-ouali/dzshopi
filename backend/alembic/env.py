@@ -15,7 +15,6 @@ from app.modules.users.models import User
 from app.modules.products.models import Product, ProductImage, ProductVariant  
 from app.modules.reviews.models import Review  
 from app.modules.categories.models import Category  
-from app.modules.wishlists.models import Wishlist, WishlistItem  
 from app.modules.orders.models import Order, OrderItem  
 from app.modules.carts.models import Cart, CartItem  
 

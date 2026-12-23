@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 import app.core.models
-from app.api.v1.router import api_router
+from app.api.router import api_router
 from app.core.config import settings
 from app.core.database import engine
 from app.core.exception_handlers import (
@@ -81,4 +81,4 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"]
 )
 
-app.include_router(api_router, prefix="/api/v1")
+app.include_router(api_router, prefix="/api")

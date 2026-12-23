@@ -13,7 +13,7 @@ from app.modules.products.schemas import (
 from app.shared.pagination import PaginatedResponse
 from tests.helpers import assert_problem_details
 
-PRODUCTS_URL = "/api/v1/products"
+PRODUCTS_URL = "/api/products"
 
 
 async def _upload_image(

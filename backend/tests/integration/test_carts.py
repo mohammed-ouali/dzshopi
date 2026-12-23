@@ -6,7 +6,7 @@ from app.modules.products.schemas import ProductVariantResponse
 from app.shared.pagination import PaginatedResponse
 from tests.helpers import assert_problem_details
 
-BASE_URL = "/api/v1/carts"
+BASE_URL = "/api/carts"
 
 
 async def _create_variant(
@@ -19,7 +19,7 @@ async def _create_variant(
     is_active: bool = True,
 ) -> ProductVariantResponse:
     resp = await client.post(
-        f"/api/v1/products/{product_id}/variants",
+        f"/api/products/{product_id}/variants",
         json={
             "sku": sku,
             "price": price,

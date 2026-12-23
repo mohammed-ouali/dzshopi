@@ -5,7 +5,7 @@ from app.modules.users.schemas import UserResponse
 from app.shared.pagination import PaginatedResponse
 from tests.helpers import assert_problem_details, user_payload
 
-BASE_URL = "/api/v1/users"
+BASE_URL = "/api/users"
 
 
 @pytest.mark.asyncio
