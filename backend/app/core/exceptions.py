@@ -27,3 +27,15 @@ class InvalidTokenException(DomainException):
     status_code = status.HTTP_401_UNAUTHORIZED
     title = "Invalid Token"
     default_message = "Invalid token."
+
+
+class AuthenticationRequiredException(DomainException):
+    status_code = status.HTTP_401_UNAUTHORIZED
+    title = "Authentication Required"
+    default_message = "You must be registered and signed in to perform this action."
+
+
+class AdminRequiredException(DomainException):
+    status_code = status.HTTP_403_FORBIDDEN
+    title = "Forbidden"
+    default_message = "Admin privileges are required to perform this action."
