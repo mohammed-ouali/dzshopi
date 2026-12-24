@@ -2,8 +2,9 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.modules.orders.models import Order, OrderItem
+from app.modules.orders.models import Order
 from app.modules.products.models import ProductVariant
+from app.shared.enums import OrderStatus
 
 
 class OrderRepository:
@@ -15,6 +16,7 @@ class OrderRepository:
         page: int = 1,
         limit: int = 10,
         user_id: int | None = None,
+        status: OrderStatus | None = None,
         sort_by: str | None = "created_at",
         order: str = "desc",
     ) -> tuple[list[Order], int]:
@@ -26,25 +28,28 @@ class OrderRepository:
             query = query.where(Order.user_id == user_id)
             count_query = count_query.where(Order.user_id == user_id)
 
+        if status is not None:
+            query = query.where(Order.status == status)
+            count_query = count_query.where(Order.status == status)
+
         sort_columns = {
             "id": Order.id,
             "created_at": Order.created_at,
             "status": Order.status,
         }
         sort_column = sort_columns.get(sort_by, Order.created_at)
-        query = query.order_by(
-            sort_column.asc() if order == "asc" else sort_column.desc()
-        )
+        query = query.order_by(sort_column.asc() if order == "asc" else sort_column.desc())
 
         offset = (page - 1) * limit
-        orders = list((await self.session.execute(query.offset(offset).limit(limit))).scalars().all())
+        orders = list(
+            (await self.session.execute(query.offset(offset).limit(limit))).scalars().all()
+        )
         total = (await self.session.execute(count_query)).scalar_one()
         return orders, total
 
     async def get_by_id(
         self,
         order_id: int,
-        *,
         include_items: bool = False,
         for_update: bool = False,
     ) -> Order | None:
@@ -66,6 +71,7 @@ class OrderRepository:
 
         stmt = (
             select(ProductVariant)
+            .options(selectinload(ProductVariant.product))
             .where(ProductVariant.id.in_(ordered_ids))
             .order_by(ProductVariant.id.asc())
             .with_for_update()
@@ -79,10 +85,11 @@ class OrderRepository:
         await self.session.refresh(order)
         return order
 
+    async def flush(self) -> None:
+        await self.session.flush()
+
     async def update(self, order: Order, status: str) -> Order:
         order.status = status
         await self.session.flush()
         await self.session.refresh(order)
         return order
-
-    

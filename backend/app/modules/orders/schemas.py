@@ -14,8 +14,8 @@ class OrderItemCreate(BaseModel):
 
 
 class OrderCreate(BaseModel):
-    first_name: str = Field(..., min_length=1, max_length=150)
-    last_name: str = Field(..., min_length=1, max_length=150)
+    first_name: str | None = Field(default=None, min_length=1, max_length=150)
+    last_name: str | None = Field(default=None, min_length=1, max_length=150)
     customer_phone: str = Field(..., min_length=10, max_length=10)
     wilaya: str = Field(..., min_length=1, max_length=100)
     delivery_desk: str = Field(..., min_length=1, max_length=200)
@@ -23,7 +23,9 @@ class OrderCreate(BaseModel):
 
     @field_validator("first_name", "last_name", "wilaya", "delivery_desk")
     @classmethod
-    def strip_and_require_non_empty(cls, value: str) -> str:
+    def strip_and_require_non_empty(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
         cleaned = value.strip()
         if not cleaned:
             raise ValueError("Field cannot be empty.")
@@ -38,7 +40,6 @@ class OrderCreate(BaseModel):
         if not re.match(r"^0[2567]\d{8}$", cleaned):
             raise ValueError("Invalid phone number")
         return cleaned
-
 
 
 class OrderItemResponse(BaseModel):
