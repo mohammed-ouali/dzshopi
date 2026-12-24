@@ -11,7 +11,7 @@ class DomainException(Exception):
         super().__init__(self.message)
 
 
-class StorageError(DomainException):
+class StorageErrorException(DomainException):
     status_code = status.HTTP_502_BAD_GATEWAY
     title = "Storage Service Error"
     default_message = "An error occurred while communicating with the storage provider."

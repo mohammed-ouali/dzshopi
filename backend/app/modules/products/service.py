@@ -2,13 +2,13 @@ import logging
 
 from app.core.storage import ImageKitStorage
 from app.core.storage import storage as default_storage
-from app.modules.categories.exceptions import CategoryNotFound
+from app.modules.categories.exceptions import CategoryNotFoundException
 from app.modules.categories.repository import CategoryRepository
 from app.modules.products.exceptions import (
-    ProductImageNotFound,
-    ProductNotFound,
-    ProductVariantNotFound,
-    ProductVariantSKUAlreadyExists,
+    ProductImageNotFoundException,
+    ProductNotFoundException,
+    ProductVariantNotFoundException,
+    ProductVariantSKUAlreadyExistsException,
 )
 from app.modules.products.models import Product, ProductImage, ProductVariant
 from app.modules.products.repository import (
@@ -51,7 +51,7 @@ class ProductService:
         category = await self.category_repository.get_by_id(category_id)
         if category is None or not category.is_active:
             logger.warning("category_id=%s reason=category_not_found", category_id)
-            raise CategoryNotFound()
+            raise CategoryNotFoundException()
 
     # Products
 
@@ -62,7 +62,7 @@ class ProductService:
         )
         if product is None or not product.is_active:
             logger.warning("product_id=%s reason=product_not_found", product_id)
-            raise ProductNotFound()
+            raise ProductNotFoundException()
         return product
 
     async def get_all_products(
@@ -113,7 +113,7 @@ class ProductService:
         product = await self.product_card_repository.get_by_id(product_id)
         if product is None or not product.is_active:
             logger.warning("product_id=%s reason=product_not_found", product_id)
-            raise ProductNotFound()
+            raise ProductNotFoundException()
         return self.create_product_card(product)
 
     async def get_product_cards(
@@ -200,7 +200,7 @@ class ProductService:
                 product_id,
                 variant_id,
             )
-            raise ProductVariantNotFound()
+            raise ProductVariantNotFoundException()
         return variant
 
     async def create_variant(
@@ -216,7 +216,7 @@ class ProductService:
                 product_id,
                 data.sku,
             )
-            raise ProductVariantSKUAlreadyExists()
+            raise ProductVariantSKUAlreadyExistsException()
 
         variant = ProductVariant(
             product_id=product_id,
@@ -248,7 +248,7 @@ class ProductService:
                     variant_id,
                     update_data["sku"],
                 )
-                raise ProductVariantSKUAlreadyExists()
+                raise ProductVariantSKUAlreadyExistsException()
 
         for field, value in update_data.items():
             setattr(variant, field, value)
@@ -342,7 +342,7 @@ class ProductService:
                 product_id,
                 image_id,
             )
-            raise ProductImageNotFound()
+            raise ProductImageNotFoundException()
 
         update_data = data.model_dump(exclude_unset=True)
         for field, value in update_data.items():
@@ -361,7 +361,7 @@ class ProductService:
                 product_id,
                 image_id,
             )
-            raise ProductImageNotFound()
+            raise ProductImageNotFoundException()
 
         file_id = image.imagekit_file_id
 

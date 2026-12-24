@@ -1,7 +1,7 @@
 import logging
 
 from app.core.security import get_password_hash
-from app.modules.users.exceptions import EmailAlreadyExists, UserNotFound
+from app.modules.users.exceptions import EmailAlreadyExistsException, UserNotFoundException
 from app.modules.users.models import User
 from app.modules.users.repository import UserRepository
 from app.modules.users.schemas import UserCreate, UserResponse, UserUpdate
@@ -38,14 +38,14 @@ class UserService:
         user = await self.repository.get_by_id(user_id)
         if not user or user.is_active is False:
             logger.warning("user_id=%s reason=user_not_found", user_id)
-            raise UserNotFound(f"User with id {user_id} not found")
+            raise UserNotFoundException(f"User with id {user_id} not found")
         return user
 
     async def create_user(self, user_create: UserCreate) -> UserResponse:
         existing_user = await self.repository.get_by_email(user_create.email)
         if existing_user:
             logger.warning("email=%s reason=email_already_exists", user_create.email)
-            raise EmailAlreadyExists(f"User with email {user_create.email} already exists")
+            raise EmailAlreadyExistsException(f"User with email {user_create.email} already exists")
         user = User(
             first_name=user_create.first_name,
             last_name=user_create.last_name,
@@ -69,7 +69,7 @@ class UserService:
                 actor.id,
                 user_id,
             )
-            raise UserNotFound(f"User with id {user_id} not found")
+            raise UserNotFoundException(f"User with id {user_id} not found")
         user = await self.get_user_by_id(user_id)
         if user_update.email and user_update.email != user.email:
             existing_user = await self.repository.get_by_email(user_update.email)
@@ -79,7 +79,9 @@ class UserService:
                     user_id,
                     user_update.email,
                 )
-                raise EmailAlreadyExists(f"User with email {user_update.email} already exists")
+                raise EmailAlreadyExistsException(
+                    f"User with email {user_update.email} already exists"
+                )
         for field, value in user_update.model_dump(exclude_unset=True).items():
             setattr(user, field, value)
         updated_user = await self.repository.update(user)
@@ -93,7 +95,7 @@ class UserService:
                 actor.id,
                 user_id,
             )
-            raise UserNotFound(f"User with id {user_id} not found")
+            raise UserNotFoundException(f"User with id {user_id} not found")
         user = await self.get_user_by_id(user_id)
         await self.repository.delete(user)
         await self.repository.session.commit()

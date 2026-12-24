@@ -145,9 +145,7 @@ async def get_my_orders(
 @router.get(
     "/user/{user_id}",
     summary="List user orders",
-    description=(
-        "Retrieve a paginated list of orders belonging to a specific user (admin only)."
-    ),
+    description=("Retrieve a paginated list of orders belonging to a specific user (admin only)."),
     response_model=PaginatedResponse[OrderResponse],
     responses={
         status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},

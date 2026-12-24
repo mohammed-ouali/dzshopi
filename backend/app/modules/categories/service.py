@@ -1,8 +1,8 @@
 import logging
 
 from app.modules.categories.exceptions import (
-    CategoryNameAlreadyExists,
-    CategoryNotFound,
+    CategoryNameAlreadyExistsException,
+    CategoryNotFoundException,
 )
 from app.modules.categories.models import Category
 from app.modules.categories.repository import CategoryRepository
@@ -22,14 +22,14 @@ class CategoryService:
         category = await self.repository.get_by_id(category_id)
         if category is None:
             logger.warning("category_id=%s reason=category_not_found", category_id)
-            raise CategoryNotFound()
+            raise CategoryNotFoundException()
         return category
 
     async def create(self, data: CategoryCreate) -> Category:
         existing = await self.repository.get_by_name(data.name)
         if existing is not None:
             logger.warning("name=%s reason=category_name_already_exists", data.name)
-            raise CategoryNameAlreadyExists()
+            raise CategoryNameAlreadyExistsException()
 
         category = Category(
             name=data.name,
@@ -52,7 +52,7 @@ class CategoryService:
                     category_id,
                     update_data["name"],
                 )
-                raise CategoryNameAlreadyExists()
+                raise CategoryNameAlreadyExistsException()
 
         for field, value in update_data.items():
             setattr(category, field, value)

@@ -1,31 +1,31 @@
 from app.core.exceptions import DomainException
 
 
-class OrderNotFound(DomainException):
+class OrderNotFoundException(DomainException):
     status_code = 404
     title = "Order Not Found"
     default_message = "The requested order could not be found."
 
 
-class StockInsufficient(DomainException):
+class StockInsufficientException(DomainException):
     status_code = 409
     title = "Insufficient Stock"
     default_message = "One or more requested product variants do not have enough stock."
 
 
-class InvalidOrderStatusTransition(DomainException):
+class InvalidOrderStatusTransitionException(DomainException):
     status_code = 409
     title = "Invalid Order Status Transition"
     default_message = "The requested order status transition is not allowed."
 
 
-class EmptyOrderItems(DomainException):
+class EmptyOrderItemsException(DomainException):
     status_code = 422
     title = "Empty Order Items"
     default_message = "An order must contain at least one item."
 
 
-class OrderCancellationNotAllowed(DomainException):
+class OrderCancellationNotAllowedException(DomainException):
     status_code = 403
     title = "Order Cancellation Not Allowed"
     default_message = (
@@ -34,7 +34,7 @@ class OrderCancellationNotAllowed(DomainException):
     )
 
 
-class MissingCustomerInfo(DomainException):
+class MissingCustomerInfoException(DomainException):
     status_code = 422
     title = "Missing Customer Information"
     default_message = "First name and last name are required for guest orders."

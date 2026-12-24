@@ -3,7 +3,7 @@ from decimal import Decimal
 import pytest
 from httpx import AsyncClient
 
-from app.core.exceptions import StorageError
+from app.core.exceptions import StorageErrorException
 from app.modules.products.schemas import (
     ProductCardResponse,
     ProductImageResponse,
@@ -477,7 +477,7 @@ async def test_upload_image_errors(
         has_invalid_params=True,
     )
 
-    mock_storage.upload.side_effect = StorageError("ImageKit upload failed.")
+    mock_storage.upload.side_effect = StorageErrorException("ImageKit upload failed.")
     storage_fail = await _upload_image(client, product.id)
     assert_problem_details(
         storage_fail,

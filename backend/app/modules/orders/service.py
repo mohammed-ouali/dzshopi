@@ -4,15 +4,15 @@ from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.orders.exceptions import (
-    EmptyOrderItems,
-    MissingCustomerInfo,
-    OrderCancellationNotAllowed,
-    OrderNotFound,
+    EmptyOrderItemsException,
+    MissingCustomerInfoException,
+    OrderCancellationNotAllowedException,
+    OrderNotFoundException,
 )
 from app.modules.orders.models import Order, OrderItem
 from app.modules.orders.repository import OrderRepository
 from app.modules.orders.schemas import OrderCreate
-from app.modules.products.exceptions import ProductVariantNotFound
+from app.modules.products.exceptions import ProductVariantNotFoundException
 from app.modules.users.models import User
 from app.shared.enums import OrderStatus
 
@@ -58,7 +58,7 @@ class OrderService:
                 actor.id,
                 user_id,
             )
-            raise OrderNotFound()
+            raise OrderNotFoundException()
         return await self.get_all_orders(
             page=page,
             limit=limit,
@@ -82,14 +82,14 @@ class OrderService:
         )
         if order is None:
             logger.warning("order_id=%s reason=order_not_found", order_id)
-            raise OrderNotFound()
+            raise OrderNotFoundException()
         if actor is not None and not actor.is_admin and order.user_id != actor.id:
             logger.warning(
                 "actor_id=%s order_id=%s reason=unauthorized_order_access",
                 actor.id,
                 order_id,
             )
-            raise OrderNotFound()
+            raise OrderNotFoundException()
         return order
 
     async def create_order(
@@ -104,13 +104,13 @@ class OrderService:
         else:
             if not data.first_name or not data.last_name:
                 logger.warning("reason=missing_guest_customer_info")
-                raise MissingCustomerInfo()
+                raise MissingCustomerInfoException()
             first_name = data.first_name
             last_name = data.last_name
 
         if not data.items:
             logger.warning("user_id=%s reason=empty_order_items", user_id)
-            raise EmptyOrderItems("An order must contain at least one item.")
+            raise EmptyOrderItemsException("An order must contain at least one item.")
 
         qty_by_variant: dict[int, int] = {}
         for item in data.items:
@@ -119,9 +119,7 @@ class OrderService:
             )
 
         try:
-            variants = await self.repository.get_variants_for_update(
-                list(qty_by_variant.keys())
-            )
+            variants = await self.repository.get_variants_for_update(list(qty_by_variant.keys()))
             variants_by_id = {v.id: v for v in variants}
 
             subtotal = Decimal("0.00")
@@ -135,7 +133,7 @@ class OrderService:
                         "variant_id=%s reason=product_variant_not_found_or_inactive",
                         variant_id,
                     )
-                    raise ProductVariantNotFound()
+                    raise ProductVariantNotFoundException()
 
                 unit_price = Decimal(str(variant.price))
                 line_total = unit_price * quantity
@@ -176,7 +174,6 @@ class OrderService:
             await self.session.rollback()
             raise
 
-
     async def cancel_order(
         self,
         order_id: int,
@@ -184,7 +181,7 @@ class OrderService:
     ) -> Order:
         if actor is None:
             logger.warning("order_id=%s reason=guest_cancel_attempt", order_id)
-            raise OrderCancellationNotAllowed()
+            raise OrderCancellationNotAllowedException()
         try:
             order = await self.get_order_by_id(
                 order_id,
