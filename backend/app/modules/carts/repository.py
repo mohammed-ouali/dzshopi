@@ -30,20 +30,12 @@ class CartRepository:
         return list(result.scalars().all()), total
 
     async def get_by_id(self, cart_id: int) -> Cart | None:
-        query = (
-            select(Cart)
-            .where(Cart.id == cart_id)
-            .options(selectinload(Cart.items))
-        )
+        query = select(Cart).where(Cart.id == cart_id).options(selectinload(Cart.items))
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 
     async def get_by_user_id(self, user_id: int) -> Cart | None:
-        query = (
-            select(Cart)
-            .where(Cart.user_id == user_id)
-            .options(selectinload(Cart.items))
-        )
+        query = select(Cart).where(Cart.user_id == user_id).options(selectinload(Cart.items))
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 

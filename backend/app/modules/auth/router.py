@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, status
 
 from app.core.exception_handlers import ProblemDetails
@@ -17,7 +16,7 @@ router = APIRouter(
     "/register",
     summary="Register user",
     description="Create a new user account.",
-    response_model=UserResponse,
+    response_model=TokenResponse,
     status_code=status.HTTP_201_CREATED,
     responses={
         status.HTTP_409_CONFLICT: {"model": ProblemDetails},

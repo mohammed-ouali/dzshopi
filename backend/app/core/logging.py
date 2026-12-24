@@ -2,16 +2,18 @@ import contextvars
 import logging
 import sys
 
-LOG_FORMAT = ("%(asctime)s - %(name)s - %(levelname)s - %(message)s - request_id=%(request_id)s")
+LOG_FORMAT = "%(asctime)s - %(name)s - %(levelname)s - %(message)s - request_id=%(request_id)s"
 DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 # Context variable to store the current request ID
 request_id_var = contextvars.ContextVar("request_id", default="-")
 
+
 class RequestIdFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         record.request_id = request_id_var.get()
         return True
+
 
 def setup_logging(level: int = logging.INFO) -> None:
 

@@ -26,7 +26,15 @@ class AuthService:
         self.user_service = user_service
 
     async def register(self, payload: RegisterRequest) -> UserResponse:
-        return await self.user_service.create_user(payload)
+        user = await self.user_service.create_user(payload)
+
+        access_token = create_access_token(subject=str(user.id))
+        refresh_token = create_refresh_token(subject=str(user.id))
+        return TokenResponse(
+            access_token=access_token,
+            refresh_token=refresh_token,
+        )
+        
 
     async def login(self, payload: LoginRequest) -> TokenResponse:
         user = await self.user_repository.get_by_email(payload.email)

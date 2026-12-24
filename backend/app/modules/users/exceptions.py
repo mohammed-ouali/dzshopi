@@ -14,6 +14,7 @@ class EmailAlreadyExists(DomainException):
     title = "Email Already Exists"
     default_message = "A user with this email already exists."
 
+
 class UserInactiveException(DomainException):
     status_code = status.HTTP_403_FORBIDDEN
     title = "User Inactive"
