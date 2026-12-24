@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Path, Query, status
 from fastapi.responses import Response
 
 from app.core.exception_handlers import ProblemDetails
+from app.modules.auth.dependencies import get_optional_user
 from app.modules.carts.dependencies import get_cart_service
 from app.modules.carts.schemas import (
     CartCreate,
@@ -12,6 +13,7 @@ from app.modules.carts.schemas import (
     CartUpdate,
 )
 from app.modules.carts.service import CartService
+from app.modules.users.models import User
 from app.shared.pagination import PaginatedResponse
 
 router = APIRouter(
@@ -44,6 +46,7 @@ async def get_carts(
         le=100,
         description="Number of carts to return per page.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: CartService = Depends(get_cart_service),
 ):
     items, total = await service.get_all(page=page, limit=limit)
@@ -68,6 +71,7 @@ async def get_cart_by_user(
     user_id: int = Path(
         description="ID of the user whose cart to retrieve.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: CartService = Depends(get_cart_service),
 ):
     return await service.get_by_user_id(user_id)
@@ -86,6 +90,7 @@ async def get_cart(
     cart_id: int = Path(
         description="ID of the cart to retrieve.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: CartService = Depends(get_cart_service),
 ):
     return await service.get_by_id(cart_id)
@@ -104,6 +109,7 @@ async def get_cart(
 )
 async def create_cart(
     payload: CartCreate,
+    _current_user: User | None = Depends(get_optional_user),
     service: CartService = Depends(get_cart_service),
 ):
     return await service.create(payload)
@@ -125,6 +131,7 @@ async def update_cart(
         description="ID of the cart to update.",
     ),
     payload: CartUpdate = ...,
+    _current_user: User | None = Depends(get_optional_user),
     service: CartService = Depends(get_cart_service),
 ):
     return await service.update(cart_id, payload)
@@ -143,6 +150,7 @@ async def delete_cart(
     cart_id: int = Path(
         description="ID of the cart to delete.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: CartService = Depends(get_cart_service),
 ):
     await service.delete(cart_id)
@@ -177,6 +185,7 @@ async def get_cart_items(
         le=100,
         description="Number of cart items to return per page.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: CartService = Depends(get_cart_service),
 ):
     items, total = await service.get_items(
@@ -208,6 +217,7 @@ async def get_cart_item(
     item_id: int = Path(
         description="ID of the cart item to retrieve.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: CartService = Depends(get_cart_service),
 ):
     return await service.get_item_by_id(cart_id, item_id)
@@ -231,6 +241,7 @@ async def create_cart_item(
         description="ID of the cart.",
     ),
     payload: CartItemCreate = ...,
+    _current_user: User | None = Depends(get_optional_user),
     service: CartService = Depends(get_cart_service),
 ):
     return await service.create_item(cart_id, payload)
@@ -256,6 +267,7 @@ async def update_cart_item(
         description="ID of the cart item to update.",
     ),
     payload: CartItemUpdate = ...,
+    _current_user: User | None = Depends(get_optional_user),
     service: CartService = Depends(get_cart_service),
 ):
     return await service.update_item(cart_id, item_id, payload)
@@ -277,6 +289,7 @@ async def delete_cart_item(
     item_id: int = Path(
         description="ID of the cart item to delete.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: CartService = Depends(get_cart_service),
 ):
     await service.delete_item(cart_id, item_id)
@@ -296,6 +309,7 @@ async def clear_cart(
     cart_id: int = Path(
         description="ID of the cart to clear.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: CartService = Depends(get_cart_service),
 ):
     await service.clear_cart(cart_id)

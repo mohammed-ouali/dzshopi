@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, File, Form, Path, Query, UploadFile, sta
 from fastapi.responses import Response
 
 from app.core.exception_handlers import ProblemDetails
+from app.modules.auth.dependencies import get_admin, get_optional_user
 from app.modules.products.dependencies import get_product_service
 from app.modules.products.schemas import (
     ProductCardResponse,
@@ -15,6 +16,7 @@ from app.modules.products.schemas import (
     ProductVariantUpdate,
 )
 from app.modules.products.service import ProductService
+from app.modules.users.models import User
 from app.shared.pagination import PaginatedResponse
 
 router = APIRouter(
@@ -63,6 +65,7 @@ async def get_products(
         default=None,
         description="Sort direction for the results.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: ProductService = Depends(get_product_service),
 ):
     items, total = await service.get_all_products(
@@ -124,6 +127,7 @@ async def get_product_cards(
         default=None,
         description="Sort direction for the results.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: ProductService = Depends(get_product_service),
 ):
     items, total = await service.get_product_cards(
@@ -155,6 +159,7 @@ async def get_product_card(
     product_id: int = Path(
         description="ID of the product card to retrieve.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: ProductService = Depends(get_product_service),
 ):
     return await service.get_product_card(product_id)
@@ -173,6 +178,7 @@ async def get_product(
     product_id: int = Path(
         description="ID of the product to retrieve.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: ProductService = Depends(get_product_service),
 ):
     return await service.get_product(product_id)
@@ -185,6 +191,8 @@ async def get_product(
     response_model=ProductResponse,
     status_code=status.HTTP_201_CREATED,
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
         status.HTTP_409_CONFLICT: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
@@ -192,6 +200,7 @@ async def get_product(
 )
 async def create_product(
     payload: ProductCreate,
+    _admin: User = Depends(get_admin),
     service: ProductService = Depends(get_product_service),
 ):
     return await service.create_product(payload)
@@ -203,6 +212,8 @@ async def create_product(
     description="Partially update an existing product.",
     response_model=ProductResponse,
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
         status.HTTP_409_CONFLICT: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
@@ -213,6 +224,7 @@ async def update_product(
         description="ID of the product to update.",
     ),
     payload: ProductUpdate = ...,
+    _admin: User = Depends(get_admin),
     service: ProductService = Depends(get_product_service),
 ):
     return await service.update_product(product_id, payload)
@@ -224,6 +236,8 @@ async def update_product(
     description="Deactivate an existing product.",
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
     },
 )
@@ -231,6 +245,7 @@ async def delete_product(
     product_id: int = Path(
         description="ID of the product to deactivate.",
     ),
+    _admin: User = Depends(get_admin),
     service: ProductService = Depends(get_product_service),
 ):
     await service.delete_product(product_id)
@@ -265,6 +280,7 @@ async def get_product_variants(
         le=100,
         description="Number of variants to return per page.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: ProductService = Depends(get_product_service),
 ):
     items, total = await service.list_variants(
@@ -296,6 +312,7 @@ async def get_product_variant(
     variant_id: int = Path(
         description="ID of the variant to retrieve.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: ProductService = Depends(get_product_service),
 ):
     return await service.get_variant(product_id, variant_id)
@@ -308,6 +325,8 @@ async def get_product_variant(
     response_model=ProductVariantResponse,
     status_code=status.HTTP_201_CREATED,
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
         status.HTTP_409_CONFLICT: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
@@ -318,6 +337,7 @@ async def create_product_variant(
         description="ID of the product to which the variant belongs.",
     ),
     payload: ProductVariantCreate = ...,
+    _admin: User = Depends(get_admin),
     service: ProductService = Depends(get_product_service),
 ):
     return await service.create_variant(product_id, payload)
@@ -329,6 +349,8 @@ async def create_product_variant(
     description="Partially update an existing product variant.",
     response_model=ProductVariantResponse,
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
         status.HTTP_409_CONFLICT: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
@@ -342,6 +364,7 @@ async def update_product_variant(
         description="ID of the variant to update.",
     ),
     payload: ProductVariantUpdate = ...,
+    _admin: User = Depends(get_admin),
     service: ProductService = Depends(get_product_service),
 ):
     return await service.update_variant(product_id, variant_id, payload)
@@ -353,6 +376,8 @@ async def update_product_variant(
     description="Deactivate an existing product variant.",
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
     },
 )
@@ -363,6 +388,7 @@ async def delete_product_variant(
     variant_id: int = Path(
         description="ID of the variant to deactivate.",
     ),
+    _admin: User = Depends(get_admin),
     service: ProductService = Depends(get_product_service),
 ):
     await service.delete_variant(product_id, variant_id)
@@ -385,6 +411,7 @@ async def get_product_images(
     product_id: int = Path(
         description="ID of the product whose images are being retrieved.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: ProductService = Depends(get_product_service),
 ):
     return await service.list_images(product_id)
@@ -397,6 +424,8 @@ async def get_product_images(
     response_model=ProductImageResponse,
     status_code=status.HTTP_201_CREATED,
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
         status.HTTP_502_BAD_GATEWAY: {"model": ProblemDetails},
@@ -418,6 +447,7 @@ async def create_product_image(
         ge=0,
         description="Position/order index of the image.",
     ),
+    _admin: User = Depends(get_admin),
     service: ProductService = Depends(get_product_service),
 ):
     file_bytes = await file.read()
@@ -437,6 +467,8 @@ async def create_product_image(
     description="Partially update product image metadata.",
     response_model=ProductImageResponse,
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
     },
@@ -449,6 +481,7 @@ async def update_product_image(
         description="ID of the image to update.",
     ),
     payload: ProductImageUpdate = ...,
+    _admin: User = Depends(get_admin),
     service: ProductService = Depends(get_product_service),
 ):
     return await service.update_image(product_id, image_id, payload)
@@ -460,6 +493,8 @@ async def update_product_image(
     description="Delete an image belonging to a product.",
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
     },
 )
@@ -470,6 +505,7 @@ async def delete_product_image(
     image_id: int = Path(
         description="ID of the image to delete.",
     ),
+    _admin: User = Depends(get_admin),
     service: ProductService = Depends(get_product_service),
 ):
     await service.delete_image(product_id, image_id)

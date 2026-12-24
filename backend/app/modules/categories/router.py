@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Path, Query, status
 from fastapi.responses import Response
 
 from app.core.exception_handlers import ProblemDetails
+from app.modules.auth.dependencies import get_admin, get_optional_user
 from app.modules.categories.dependencies import get_category_service
 from app.modules.categories.schemas import (
     CategoryCreate,
@@ -9,6 +10,7 @@ from app.modules.categories.schemas import (
     CategoryUpdate,
 )
 from app.modules.categories.service import CategoryService
+from app.modules.users.models import User
 
 router = APIRouter(
     prefix="/categories",
@@ -30,6 +32,7 @@ async def get_categories(
         default=None,
         description="Filter categories by active status.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: CategoryService = Depends(get_category_service),
 ):
     return await service.get_all(is_active=is_active)
@@ -48,6 +51,7 @@ async def get_category(
     category_id: int = Path(
         description="ID of the category to retrieve.",
     ),
+    _current_user: User | None = Depends(get_optional_user),
     service: CategoryService = Depends(get_category_service),
 ):
     return await service.get_by_id(category_id)
@@ -60,12 +64,15 @@ async def get_category(
     response_model=CategoryResponse,
     status_code=status.HTTP_201_CREATED,
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_409_CONFLICT: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
     },
 )
 async def create_category(
     payload: CategoryCreate,
+    _admin: User = Depends(get_admin),
     service: CategoryService = Depends(get_category_service),
 ):
     return await service.create(payload)
@@ -77,6 +84,8 @@ async def create_category(
     description="Partially update an existing category.",
     response_model=CategoryResponse,
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
         status.HTTP_409_CONFLICT: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
@@ -87,6 +96,7 @@ async def update_category(
         description="ID of the category to update.",
     ),
     payload: CategoryUpdate = ...,
+    _admin: User = Depends(get_admin),
     service: CategoryService = Depends(get_category_service),
 ):
     return await service.update(category_id, payload)
@@ -98,6 +108,8 @@ async def update_category(
     description="Deactivate an existing category.",
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
     },
 )
@@ -105,6 +117,7 @@ async def delete_category(
     category_id: int = Path(
         description="ID of the category to deactivate.",
     ),
+    _admin: User = Depends(get_admin),
     service: CategoryService = Depends(get_category_service),
 ):
     await service.delete(category_id)
