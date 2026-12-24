@@ -7,7 +7,6 @@ from sqlalchemy import (
     Integer,
     Numeric,
     String,
-    Text,
     text,
 )
 from sqlalchemy import Enum as SQLAlchemyEnum
@@ -103,11 +102,6 @@ class Order(TimestampMixin, Base):
     total: Mapped[Decimal] = mapped_column(
         Numeric(12, 2),
         nullable=False,
-    )
-
-    notes: Mapped[str | None] = mapped_column(
-        Text,
-        nullable=True,
     )
 
     # ORM relationships

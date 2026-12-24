@@ -4,7 +4,7 @@ from httpx import AsyncClient
 from app.modules.categories.schemas import CategoryResponse
 from tests.helpers import assert_problem_details
 
-BASE_URL = "/api/v1/categories"
+BASE_URL = "/api/categories"
 
 
 @pytest.mark.asyncio

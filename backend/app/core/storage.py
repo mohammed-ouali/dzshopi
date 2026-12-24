@@ -3,7 +3,7 @@ import asyncio
 from imagekitio import ImageKit
 
 from app.core.config import settings
-from app.core.exceptions import StorageError
+from app.core.exceptions import StorageErrorException
 
 
 class ImageKitStorage:
@@ -31,10 +31,12 @@ class ImageKitStorage:
                     folder=folder,
                 )
                 if not response.url or not response.file_id:
-                    raise StorageError("Upload succeeded but returned missing url or file_id.")
+                    raise StorageErrorException(
+                        "Upload succeeded but returned missing url or file_id."
+                    )
                 return response.url, response.file_id
             except Exception as exc:
-                raise StorageError(f"Failed to upload image to storage: {exc}") from exc
+                raise StorageErrorException(f"Failed to upload image to storage: {exc}") from exc
 
         return await asyncio.to_thread(_upload)
 
@@ -47,7 +49,7 @@ class ImageKitStorage:
             try:
                 self.client.files.delete(file_id=file_id)
             except Exception as exc:
-                raise StorageError(f"Failed to delete image from storage: {exc}") from exc
+                raise StorageErrorException(f"Failed to delete image from storage: {exc}") from exc
 
         await asyncio.to_thread(_delete)
 

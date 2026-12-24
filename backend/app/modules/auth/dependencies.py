@@ -1,7 +1,7 @@
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from app.core.exceptions import InvalidTokenException
+from app.core.exceptions import AdminRequiredException, InvalidTokenException
 from app.core.security import decode_token
 from app.modules.auth.service import AuthService
 from app.modules.users.dependencies import get_user_repository, get_user_service
@@ -58,3 +58,11 @@ async def get_optional_user(
         return None
 
     return await _resolve_user_from_token(credentials.credentials, user_repository)
+
+
+async def get_admin(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    if not current_user.is_admin:
+        raise AdminRequiredException()
+    return current_user

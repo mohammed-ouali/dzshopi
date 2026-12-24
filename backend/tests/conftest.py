@@ -110,7 +110,7 @@ async def create_user(client: AsyncClient):
         last_name: str = "Doe",
     ) -> UserResponse:
         resp = await client.post(
-            "/api/v1/users",
+            "/api/users",
             json=user_payload(
                 email=email,
                 password=password,
@@ -132,7 +132,7 @@ async def create_category(client: AsyncClient):
         is_active: bool = True,
     ) -> CategoryResponse:
         resp = await client.post(
-            "/api/v1/categories",
+            "/api/categories",
             json={
                 "name": name,
                 "description": description,
@@ -154,7 +154,7 @@ async def create_product(client: AsyncClient):
         is_active: bool = True,
     ) -> ProductResponse:
         resp = await client.post(
-            "/api/v1/products",
+            "/api/products",
             json={
                 "name": name,
                 "category_id": category_id,

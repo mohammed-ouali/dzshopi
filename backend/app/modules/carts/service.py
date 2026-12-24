@@ -1,11 +1,11 @@
 import logging
 
 from app.modules.carts.exceptions import (
-    CartAlreadyExists,
-    CartItemAlreadyExists,
-    CartItemNotFound,
-    CartNotFound,
-    InsufficientStockError,
+    CartAlreadyExistsException,
+    CartItemAlreadyExistsException,
+    CartItemNotFoundException,
+    CartNotFoundException,
+    InsufficientStockErrorException,
 )
 from app.modules.carts.models import Cart, CartItem
 from app.modules.carts.repository import CartItemRepository, CartRepository
@@ -15,7 +15,7 @@ from app.modules.carts.schemas import (
     CartItemUpdate,
     CartUpdate,
 )
-from app.modules.products.exceptions import ProductVariantNotFound
+from app.modules.products.exceptions import ProductVariantNotFoundException
 from app.modules.products.models import ProductVariant
 
 logger = logging.getLogger(__name__)
@@ -34,7 +34,7 @@ class CartService:
         variant = await self.item_repository.get_product_variant_by_id(variant_id)
         if variant is None or not variant.is_active:
             logger.warning("variant_id=%s reason=product_variant_not_found", variant_id)
-            raise ProductVariantNotFound()
+            raise ProductVariantNotFoundException()
         return variant
 
     # Carts
@@ -50,14 +50,14 @@ class CartService:
         cart = await self.repository.get_by_id(cart_id)
         if cart is None:
             logger.warning("cart_id=%s reason=cart_not_found", cart_id)
-            raise CartNotFound()
+            raise CartNotFoundException()
         return cart
 
     async def get_by_user_id(self, user_id: int) -> Cart:
         cart = await self.repository.get_by_user_id(user_id)
         if cart is None:
             logger.warning("user_id=%s reason=cart_not_found", user_id)
-            raise CartNotFound()
+            raise CartNotFoundException()
         return cart
 
     async def get_or_create_for_user(self, user_id: int) -> Cart:
@@ -74,7 +74,7 @@ class CartService:
         existing = await self.repository.get_by_user_id(data.user_id)
         if existing is not None:
             logger.warning("user_id=%s reason=cart_already_exists", data.user_id)
-            raise CartAlreadyExists()
+            raise CartAlreadyExistsException()
 
         cart = Cart(user_id=data.user_id)
         created = await self.repository.create(cart)
@@ -93,7 +93,7 @@ class CartService:
                     cart_id,
                     update_data["user_id"],
                 )
-                raise CartAlreadyExists()
+                raise CartAlreadyExistsException()
 
         for field, value in update_data.items():
             setattr(cart, field, value)
@@ -126,7 +126,7 @@ class CartService:
         item = await self.item_repository.get_by_id(item_id, cart_id=cart_id)
         if item is None:
             logger.warning("cart_id=%s item_id=%s reason=cart_item_not_found", cart_id, item_id)
-            raise CartItemNotFound()
+            raise CartItemNotFoundException()
         return item
 
     async def create_item(self, cart_id: int, data: CartItemCreate) -> CartItem:
@@ -143,7 +143,7 @@ class CartService:
                 cart_id,
                 data.product_variant_id,
             )
-            raise CartItemAlreadyExists()
+            raise CartItemAlreadyExistsException()
 
         if data.quantity > variant.stock_quantity:
             logger.warning(
@@ -153,7 +153,7 @@ class CartService:
                 data.quantity,
                 variant.stock_quantity,
             )
-            raise InsufficientStockError()
+            raise InsufficientStockErrorException()
 
         item = CartItem(
             cart_id=cart_id,
@@ -188,7 +188,7 @@ class CartService:
                     item_id,
                     update_data["product_variant_id"],
                 )
-                raise CartItemAlreadyExists()
+                raise CartItemAlreadyExistsException()
 
         target_variant_id = update_data.get(
             "product_variant_id",
@@ -207,7 +207,7 @@ class CartService:
                 target_quantity,
                 variant.stock_quantity,
             )
-            raise InsufficientStockError()
+            raise InsufficientStockErrorException()
 
         for field, value in update_data.items():
             setattr(item, field, value)

@@ -41,6 +41,13 @@ class User(TimestampMixin, Base):
         nullable=False,
     )
 
+    is_admin: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default="false",
+    )
+
     # ORM relationships
     cart = relationship(
         "Cart",
@@ -49,7 +56,6 @@ class User(TimestampMixin, Base):
         passive_deletes=True,
         uselist=False,
     )
-
 
     orders: Mapped[list["Order"]] = relationship(
         "Order",

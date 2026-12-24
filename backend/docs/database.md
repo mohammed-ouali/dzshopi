@@ -77,7 +77,6 @@ erDiagram
 		numeric subtotal
 		numeric delivery_fee
 		numeric total
-		text notes "nullable"
 		timestamptz created_at
 		timestamptz updated_at
 	}
