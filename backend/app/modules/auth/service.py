@@ -9,8 +9,6 @@ from app.core.security import (
 )
 from app.modules.auth.exceptions import InvalidCredentialsException
 from app.modules.auth.schemas import LoginRequest, RefreshRequest, RegisterRequest, TokenResponse
-from app.modules.users.repository import UserRepository
-from app.modules.users.schemas import UserResponse
 from app.modules.users.service import UserService
 
 logger = logging.getLogger(__name__)
@@ -19,24 +17,23 @@ logger = logging.getLogger(__name__)
 class AuthService:
     def __init__(
         self,
-        user_repository: UserRepository,
         user_service: UserService,
     ) -> None:
-        self.user_repository = user_repository
         self.user_service = user_service
 
-    async def register(self, payload: RegisterRequest) -> UserResponse:
+    async def register(self, payload: RegisterRequest) -> TokenResponse:
         user = await self.user_service.create_user(payload)
 
         access_token = create_access_token(subject=str(user.id))
         refresh_token = create_refresh_token(subject=str(user.id))
+
         return TokenResponse(
             access_token=access_token,
             refresh_token=refresh_token,
         )
 
     async def login(self, payload: LoginRequest) -> TokenResponse:
-        user = await self.user_repository.get_by_email(payload.email)
+        user = await self.user_service._get_by_email(payload.email)
         if (
             not user
             or not user.is_active
@@ -65,7 +62,7 @@ class AuthService:
             logger.warning("action=refresh reason=invalid_token_subject")
             raise InvalidTokenException("Invalid token subject.") from exc
 
-        user = await self.user_repository.get_by_id(user_id)
+        user = await self.user_service._get_by_id(user_id)
         if not user or not user.is_active:
             logger.warning(
                 "action=refresh user_id=%s reason=user_not_found_or_inactive",

@@ -44,7 +44,6 @@ class ProductUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=200)
     category_id: int | None = Field(default=None, gt=0)
     description: str | None = None
-    is_active: bool | None = None
 
     @field_validator("name")
     @classmethod
@@ -69,7 +68,7 @@ class ProductUpdate(BaseModel):
         if not self.model_fields_set:
             raise ValueError("Update payload cannot be empty.")
 
-        non_nullable_fields = {"name", "category_id", "is_active"}
+        non_nullable_fields = {"name", "category_id"}
 
         for field in non_nullable_fields:
             if field in self.model_fields_set and getattr(self, field) is None:
@@ -80,7 +79,6 @@ class ProductUpdate(BaseModel):
 
 class ProductResponse(ProductBase):
     id: int
-    primary_image: ProductImageResponse | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -91,14 +89,11 @@ class ProductCardResponse(BaseModel):
     id: int
     name: str
     description: str | None = None
-    is_active: bool
     category_id: int
     image_urls: list[str] = Field(default_factory=list)
     variant_stock_quantities: list[int] = Field(default_factory=list)
     variant_prices: list[Decimal] = Field(default_factory=list)
     variant_attributes: list[dict[str, Any]] = Field(default_factory=list)
-    variant_is_active: list[bool] = Field(default_factory=list)
-
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -136,7 +131,6 @@ class ProductVariantUpdate(BaseModel):
     )
     stock_quantity: int | None = Field(default=None, ge=0)
     attributes: dict[str, Any] | None = None
-    is_active: bool | None = None
 
     @field_validator("sku")
     @classmethod
@@ -205,66 +199,6 @@ class ProductImageBase(BaseModel):
 
 class ProductImageCreate(ProductImageBase):
     pass
-
-
-class ProductImageUpdate(BaseModel):
-    image_url: str | None = Field(default=None, min_length=1)
-    imagekit_file_id: str | None = Field(
-        default=None,
-        min_length=1,
-        max_length=255,
-    )
-    alt_text: str | None = Field(default=None, max_length=255)
-    position: int | None = Field(default=None, ge=0)
-
-    @field_validator("image_url")
-    @classmethod
-    def validate_image_url(cls, value: str | None) -> str | None:
-        if value is None:
-            return None
-
-        value = value.strip()
-        parsed = urlparse(value)
-
-        if parsed.scheme not in {"http", "https"} or not parsed.netloc or not parsed.hostname:
-            raise ValueError("A valid HTTP or HTTPS URL is required.")
-
-        return value
-
-    @field_validator("imagekit_file_id")
-    @classmethod
-    def validate_file_id(cls, value: str | None) -> str | None:
-        if value is None:
-            return None
-
-        value = value.strip()
-        if not value:
-            raise ValueError("ImageKit file ID cannot be empty.")
-        return value
-
-    @field_validator("alt_text")
-    @classmethod
-    def sanitize_alt_text(cls, value: str | None) -> str | None:
-        if value is None:
-            return None
-        return value.strip() or None
-
-    @model_validator(mode="after")
-    def validate_update(self):
-        if not self.model_fields_set:
-            raise ValueError("Update payload cannot be empty.")
-
-        non_nullable_fields = {
-            "image_url",
-            "imagekit_file_id",
-            "position",
-        }
-
-        for field in non_nullable_fields:
-            if field in self.model_fields_set and getattr(self, field) is None:
-                raise ValueError(f"{field} cannot be null.")
-
-        return self
 
 
 class ProductImageResponse(ProductImageBase):

@@ -8,14 +8,13 @@ from app.modules.products.schemas import (
     ProductCardResponse,
     ProductCreate,
     ProductImageResponse,
-    ProductImageUpdate,
     ProductResponse,
     ProductUpdate,
     ProductVariantCreate,
     ProductVariantResponse,
     ProductVariantUpdate,
 )
-from app.modules.products.service import ProductService
+from app.modules.products.service import MAX_IMAGE_SIZE_BYTES, ProductService
 from app.modules.users.models import User
 from app.shared.pagination import PaginatedResponse
 
@@ -25,66 +24,7 @@ router = APIRouter(
 )
 
 
-# Products
-
-
-@router.get(
-    "",
-    summary="List products",
-    description="Retrieve a paginated list of products with optional filtering and sorting.",
-    response_model=PaginatedResponse[ProductResponse],
-    responses={
-        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
-    },
-)
-async def get_products(
-    page: int = Query(
-        default=1,
-        ge=1,
-        description="Page number, starting from 1.",
-    ),
-    limit: int = Query(
-        default=10,
-        ge=1,
-        le=100,
-        description="Number of products to return per page.",
-    ),
-    q: str | None = Query(
-        default=None,
-        description="Search products by name or description.",
-    ),
-    category_id: int | None = Query(
-        default=None,
-        description="Return only products belonging to this category.",
-    ),
-    sort_by: str | None = Query(
-        default=None,
-        description="Product field used to sort the results.",
-    ),
-    order: str | None = Query(
-        default=None,
-        description="Sort direction for the results.",
-    ),
-    _current_user: User | None = Depends(get_optional_user),
-    service: ProductService = Depends(get_product_service),
-):
-    items, total = await service.get_all_products(
-        page=page,
-        limit=limit,
-        q=q,
-        category_id=category_id,
-        sort_by=sort_by,
-        order=order,
-    )
-    return PaginatedResponse[ProductResponse](
-        items=items,
-        total=total,
-        page=page,
-        limit=limit,
-    )
-
-
-# Product Cards
+# Product Cards (Public)
 
 
 @router.get(
@@ -165,6 +105,65 @@ async def get_product_card(
     return await service.get_product_card(product_id)
 
 
+# Products (Admin)
+
+
+@router.get(
+    "",
+    summary="List products",
+    description="Retrieve a paginated list of products with optional filtering and sorting.",
+    response_model=PaginatedResponse[ProductResponse],
+    responses={
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
+    },
+)
+async def get_products(
+    page: int = Query(
+        default=1,
+        ge=1,
+        description="Page number, starting from 1.",
+    ),
+    limit: int = Query(
+        default=10,
+        ge=1,
+        le=100,
+        description="Number of products to return per page.",
+    ),
+    q: str | None = Query(
+        default=None,
+        description="Search products by name or description.",
+    ),
+    category_id: int | None = Query(
+        default=None,
+        description="Return only products belonging to this category.",
+    ),
+    sort_by: str | None = Query(
+        default=None,
+        description="Product field used to sort the results.",
+    ),
+    order: str | None = Query(
+        default=None,
+        description="Sort direction for the results.",
+    ),
+    _admin: User = Depends(get_admin),
+    service: ProductService = Depends(get_product_service),
+):
+    items, total = await service.get_all_products(
+        page=page,
+        limit=limit,
+        q=q,
+        category_id=category_id,
+        sort_by=sort_by,
+        order=order,
+    )
+    return PaginatedResponse[ProductResponse](
+        items=items,
+        total=total,
+        page=page,
+        limit=limit,
+    )
+
+
 @router.get(
     "/{product_id}",
     summary="Get product",
@@ -178,7 +177,7 @@ async def get_product(
     product_id: int = Path(
         description="ID of the product to retrieve.",
     ),
-    _current_user: User | None = Depends(get_optional_user),
+    _admin: User = Depends(get_admin),
     service: ProductService = Depends(get_product_service),
 ):
     return await service.get_product(product_id)
@@ -230,10 +229,10 @@ async def update_product(
     return await service.update_product(product_id, payload)
 
 
-@router.delete(
-    "/{product_id}",
-    summary="Delete product",
-    description="Deactivate an existing product.",
+@router.post(
+    "/{product_id}/deactivate",
+    summary="Deactivate product",
+    description="Deactivate an existing product and its variants (admin only).",
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
         status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
@@ -241,18 +240,40 @@ async def update_product(
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
     },
 )
-async def delete_product(
+async def deactivate_product(
     product_id: int = Path(
         description="ID of the product to deactivate.",
     ),
     _admin: User = Depends(get_admin),
     service: ProductService = Depends(get_product_service),
 ):
-    await service.delete_product(product_id)
+    await service.deactivate_product(product_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-# Product Variants
+@router.post(
+    "/{product_id}/activate",
+    summary="Activate product",
+    description="Activate an existing product (admin only).",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
+        status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
+    },
+)
+async def activate_product(
+    product_id: int = Path(
+        description="ID of the product to activate.",
+    ),
+    _admin: User = Depends(get_admin),
+    service: ProductService = Depends(get_product_service),
+):
+    await service.activate_product(product_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# Product Variants (Admin)
 
 
 @router.get(
@@ -280,7 +301,7 @@ async def get_product_variants(
         le=100,
         description="Number of variants to return per page.",
     ),
-    _current_user: User | None = Depends(get_optional_user),
+    _admin: User = Depends(get_admin),
     service: ProductService = Depends(get_product_service),
 ):
     items, total = await service.list_variants(
@@ -312,7 +333,7 @@ async def get_product_variant(
     variant_id: int = Path(
         description="ID of the variant to retrieve.",
     ),
-    _current_user: User | None = Depends(get_optional_user),
+    _admin: User = Depends(get_admin),
     service: ProductService = Depends(get_product_service),
 ):
     return await service.get_variant(product_id, variant_id)
@@ -370,10 +391,10 @@ async def update_product_variant(
     return await service.update_variant(product_id, variant_id, payload)
 
 
-@router.delete(
-    "/{product_id}/variants/{variant_id}",
-    summary="Delete product variant",
-    description="Deactivate an existing product variant.",
+@router.post(
+    "/{product_id}/variants/{variant_id}/deactivate",
+    summary="Deactivate product variant",
+    description="Deactivate an existing product variant (admin only).",
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
         status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
@@ -381,7 +402,7 @@ async def update_product_variant(
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
     },
 )
-async def delete_product_variant(
+async def deactivate_product_variant(
     product_id: int = Path(
         description="ID of the product.",
     ),
@@ -391,11 +412,37 @@ async def delete_product_variant(
     _admin: User = Depends(get_admin),
     service: ProductService = Depends(get_product_service),
 ):
-    await service.delete_variant(product_id, variant_id)
+    await service.deactivate_variant(product_id, variant_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-# Product Images
+@router.post(
+    "/{product_id}/variants/{variant_id}/activate",
+    summary="Activate product variant",
+    description="Activate an existing product variant (admin only).",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
+        status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
+        status.HTTP_409_CONFLICT: {"model": ProblemDetails},
+    },
+)
+async def activate_product_variant(
+    product_id: int = Path(
+        description="ID of the product.",
+    ),
+    variant_id: int = Path(
+        description="ID of the variant to activate.",
+    ),
+    _admin: User = Depends(get_admin),
+    service: ProductService = Depends(get_product_service),
+):
+    await service.activate_variant(product_id, variant_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# Product Images (Admin)
 
 
 @router.get(
@@ -411,7 +458,7 @@ async def get_product_images(
     product_id: int = Path(
         description="ID of the product whose images are being retrieved.",
     ),
-    _current_user: User | None = Depends(get_optional_user),
+    _admin: User = Depends(get_admin),
     service: ProductService = Depends(get_product_service),
 ):
     return await service.list_images(product_id)
@@ -424,9 +471,11 @@ async def get_product_images(
     response_model=ProductImageResponse,
     status_code=status.HTTP_201_CREATED,
     responses={
+        status.HTTP_400_BAD_REQUEST: {"model": ProblemDetails},
         status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
         status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
+        status.HTTP_413_CONTENT_TOO_LARGE: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
         status.HTTP_502_BAD_GATEWAY: {"model": ProblemDetails},
     },
@@ -450,7 +499,7 @@ async def create_product_image(
     _admin: User = Depends(get_admin),
     service: ProductService = Depends(get_product_service),
 ):
-    file_bytes = await file.read()
+    file_bytes = await file.read(MAX_IMAGE_SIZE_BYTES + 1)
     file_name = file.filename or f"product_{product_id}_image"
     return await service.upload_image(
         product_id=product_id,
@@ -459,32 +508,6 @@ async def create_product_image(
         alt_text=alt_text,
         position=position,
     )
-
-
-@router.patch(
-    "/{product_id}/images/{image_id}",
-    summary="Update product image",
-    description="Partially update product image metadata.",
-    response_model=ProductImageResponse,
-    responses={
-        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
-        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
-        status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
-        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
-    },
-)
-async def update_product_image(
-    product_id: int = Path(
-        description="ID of the product.",
-    ),
-    image_id: int = Path(
-        description="ID of the image to update.",
-    ),
-    payload: ProductImageUpdate = ...,
-    _admin: User = Depends(get_admin),
-    service: ProductService = Depends(get_product_service),
-):
-    return await service.update_image(product_id, image_id, payload)
 
 
 @router.delete(

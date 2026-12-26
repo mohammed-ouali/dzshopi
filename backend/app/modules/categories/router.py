@@ -28,13 +28,14 @@ router = APIRouter(
     },
 )
 async def get_categories(
-    is_active: bool | None = Query(
-        default=None,
-        description="Filter categories by active status.",
-    ),
     _current_user: User | None = Depends(get_optional_user),
     service: CategoryService = Depends(get_category_service),
-):
+):  
+    is_active = True
+
+    if _current_user is not None and _current_user.is_admin:
+        is_active = None
+
     return await service.get_all(is_active=is_active)
 
 
@@ -102,10 +103,10 @@ async def update_category(
     return await service.update(category_id, payload)
 
 
-@router.delete(
-    "/{category_id}",
-    summary="Delete category",
-    description="Deactivate an existing category.",
+@router.post(
+    "/{category_id}/deactivate",
+    summary="Deactivate category",
+    description="Deactivate an existing category and its associated products and variants.",
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
         status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
@@ -113,12 +114,34 @@ async def update_category(
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
     },
 )
-async def delete_category(
+async def deactivate_category(
     category_id: int = Path(
         description="ID of the category to deactivate.",
     ),
     _admin: User = Depends(get_admin),
     service: CategoryService = Depends(get_category_service),
 ):
-    await service.delete(category_id)
+    await service.deactivate(category_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/{category_id}/activate",
+    summary="Activate category",
+    description="Activate an existing category.",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
+        status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
+    },
+)
+async def activate_category(
+    category_id: int = Path(
+        description="ID of the category to activate.",
+    ),
+    _admin: User = Depends(get_admin),
+    service: CategoryService = Depends(get_category_service),
+):
+    await service.activate(category_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
