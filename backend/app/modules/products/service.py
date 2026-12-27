@@ -18,6 +18,7 @@ from app.modules.products.exceptions import (
     ProductVariantSKUAlreadyExistsException,
 )
 from app.modules.products.models import Product, ProductImage, ProductVariant
+from app.modules.reviews.models import Review
 from app.modules.products.schemas import (
     ProductCardResponse,
     ProductCreate,
@@ -332,6 +333,12 @@ class ProductService:
                 .values(is_active=False)
             )
 
+            await self.session.execute(
+                update(Review)
+                .where(Review.product_id == product_id)
+                .values(is_active=False)
+            )
+
             await self.session.commit()
             logger.info("product_id=%s reason=product_deactivated", product_id)
         except Exception:
@@ -353,6 +360,13 @@ class ProductService:
 
         try:
             product.is_active = True
+
+            await self.session.execute(
+                update(Review)
+                .where(Review.product_id == product_id)
+                .values(is_active=True)
+            )
+
             await self.session.commit()
             logger.info("product_id=%s reason=product_activated", product_id)
         except Exception:
