@@ -28,7 +28,7 @@ from app.modules.products.schemas import (
 
 logger = logging.getLogger(__name__)
 
-MAX_IMAGE_SIZE_BYTES = 8 * 1024 * 1024  # 5 MiB
+MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024  # 5 MiB
 
 
 def _is_supported_image_content(data: bytes) -> bool:
