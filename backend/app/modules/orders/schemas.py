@@ -19,7 +19,7 @@ class OrderCreate(BaseModel):
     customer_phone: str = Field(..., min_length=10, max_length=10)
     wilaya: str = Field(..., min_length=1, max_length=100)
     delivery_desk: str = Field(..., min_length=1, max_length=200)
-    items: list[OrderItemCreate] = Field(..., min_length=1)
+    items: list[OrderItemCreate] | None = None
 
     @field_validator("first_name", "last_name", "wilaya", "delivery_desk")
     @classmethod

@@ -9,7 +9,7 @@ from app.modules.categories.exceptions import (
 )
 from app.modules.categories.models import Category
 from app.modules.categories.schemas import CategoryCreate, CategoryUpdate
-from backend.app.modules.products.models import Product, ProductVariant
+from app.modules.products.models import Product, ProductVariant
 
 logger = logging.getLogger(__name__)
 
