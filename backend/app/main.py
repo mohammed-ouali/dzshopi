@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
+from contextlib import asynccontextmanager
 
 import app.core.models
 from app.api.router import api_router
@@ -13,10 +14,19 @@ from app.core.exception_handlers import (
     validation_exception_handler,
 )
 from app.core.exceptions import DomainException
+from app.core.redis import redis_client
 from app.core.logging import setup_logging
 from app.middlewares.logging import RequestLoggingMiddleware
 
 setup_logging()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        await redis_client.ping()
+        yield
+    finally:
+        await redis_client.aclose()
 
 app = FastAPI(
     title=f"{settings.app_name} API",
@@ -30,6 +40,7 @@ app = FastAPI(
     ),
     version="0.1.0",
     debug=settings.debug,
+    lifespan=lifespan
 )
 
 
@@ -53,6 +64,7 @@ async def check_readiness():
     try:
         async with engine.connect() as connection:
             await connection.execute(text("SELECT 1"))
+        await redis_client.ping()
     except Exception:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

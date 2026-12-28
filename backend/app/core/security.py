@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 import jwt
+import secrets
 from pwdlib import PasswordHash
 from pwdlib.hashers.argon2 import Argon2Hasher
 
@@ -29,6 +30,7 @@ def create_access_token(subject: str, expire_delta: timedelta | None = None) -> 
     payload = {
         "sub": str(subject),
         "type": "access",
+        "jti": secrets.token_urlsafe(32),
         "iat": int(now.timestamp()),
         "exp": int(expire.timestamp()),
     }
@@ -52,6 +54,7 @@ def create_refresh_token(subject: str, expire_delta: timedelta | None = None) ->
         "sub": str(subject),
         "type": "refresh",
         "iat": int(now.timestamp()),
+        "jti": secrets.token_urlsafe(32),
         "exp": int(expire.timestamp()),
     }
 
@@ -79,5 +82,9 @@ def decode_token(token: str, expected_type: str = "access") -> dict:
         raise InvalidTokenException(
             f"Invalid token type. Expected '{expected_type}', got '{token_type}'"
         )
+    
+    jti = payload.get("jti")
+    if not isinstance(jti, str) or not jti:
+        raise InvalidTokenException("Token missing jti")
 
     return payload
