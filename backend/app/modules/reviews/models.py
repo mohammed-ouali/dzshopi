@@ -6,6 +6,7 @@ from sqlalchemy import (
     SmallInteger,
     Text,
     UniqueConstraint,
+    Boolean
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -53,6 +54,12 @@ class Review(TimestampMixin, Base):
         Text,
         nullable=True,
     )
+
+    is_active: Mapped[bool] = mapped_column(
+            Boolean,
+            default=True,
+            nullable=False,
+        )
 
     # ORM relationships
     user: Mapped["User"] = relationship(

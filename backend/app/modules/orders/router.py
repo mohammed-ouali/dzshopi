@@ -256,9 +256,9 @@ async def create_order(
     "/{order_id}/cancel",
     summary="Cancel order",
     description=(
-        "Transition an order's status to CANCELLED. "
-        "Registered users can cancel their own orders; guests must contact support "
-        "or cancel at the delivery desk."
+        "Transition a PENDING order's status to CANCELLED. "
+        "Registered users can cancel only their own pending orders; "
+        "guests must contact support by phone."
     ),
     response_model=OrderResponse,
     responses={
@@ -297,7 +297,7 @@ async def confirm_order(
     _admin: User = Depends(get_admin),
     service: OrderService = Depends(get_order_service),
 ):
-    return await service.update_status(order_id, OrderStatus.CONFIRMED, for_update=True)
+    return await service.update_status(order_id, OrderStatus.CONFIRMED)
 
 
 @router.post(
@@ -319,7 +319,7 @@ async def deliver_order(
     _admin: User = Depends(get_admin),
     service: OrderService = Depends(get_order_service),
 ):
-    return await service.update_status(order_id, OrderStatus.DELIVERED, for_update=True)
+    return await service.update_status(order_id, OrderStatus.DELIVERED)
 
 
 @router.post(
@@ -341,7 +341,7 @@ async def process_order(
     _admin: User = Depends(get_admin),
     service: OrderService = Depends(get_order_service),
 ):
-    return await service.update_status(order_id, OrderStatus.PROCESSING, for_update=True)
+    return await service.update_status(order_id, OrderStatus.PROCESSING)
 
 
 @router.post(
@@ -363,7 +363,7 @@ async def ship_order(
     _admin: User = Depends(get_admin),
     service: OrderService = Depends(get_order_service),
 ):
-    return await service.update_status(order_id, OrderStatus.SHIPPED, for_update=True)
+    return await service.update_status(order_id, OrderStatus.SHIPPED)
 
 
 @router.post(
@@ -385,4 +385,4 @@ async def pend_order(
     _admin: User = Depends(get_admin),
     service: OrderService = Depends(get_order_service),
 ):
-    return await service.update_status(order_id, OrderStatus.PENDING, for_update=True)
+    return await service.update_status(order_id, OrderStatus.PENDING)

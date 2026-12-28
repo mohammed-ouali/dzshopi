@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     algorithm: str
     access_token_expire_minutes: int
     refresh_token_expire_days: int
+    redis_url: str
+    resend_api_key: str
+    frontend_url: str
 
     model_config = SettingsConfigDict(
         env_file=(BASE_DIR / ".env", ".env"),

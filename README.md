@@ -33,7 +33,6 @@ The project is built as a modular monolith, with a clear separation between the 
 **Deployment & Infrastructure**
 
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Nginx](https://img.shields.io/badge/Nginx-009639?style=for-the-badge&logo=nginx&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
@@ -110,5 +109,3 @@ docker compose down
 |---|---|
 | [Architecture](docs/architecture.md) | System components, backend architecture, and deployment design. |
 | [Database](docs/database.md) | Entity relationship diagram, entity responsibilities, relationships, deletion policies, constraints, and indexes. |
-| [API](docs/api.md) | API groups, endpoints, accepted schemas, response schemas, and expected status codes. |
-| [Decisions](docs/decisions.md) | Key engineering decisions covering the technology stack, architecture, database, security, and infrastructure. |

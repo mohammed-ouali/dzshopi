@@ -5,7 +5,7 @@ from app.core.exception_handlers import ProblemDetails
 from app.modules.auth.dependencies import get_admin, get_current_user
 from app.modules.users.dependencies import get_user_service
 from app.modules.users.models import User
-from app.modules.users.schemas import UserCreate, UserResponse, UserUpdate
+from app.modules.users.schemas import ChangePasswordRequest, UserResponse, UserUpdate
 from app.modules.users.service import UserService
 from app.shared.pagination import PaginatedResponse
 
@@ -52,7 +52,42 @@ async def update_my_profile(
     current_user: User = Depends(get_current_user),
     service: UserService = Depends(get_user_service),
 ):
-    return await service.update_user(current_user.id, payload, actor=current_user)
+    return await service.update_user(current_user.id, payload)
+
+@router.patch(
+    "/me/password",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def change_password(
+    payload: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    user_service: UserService = Depends(get_user_service),
+) -> Response:
+    await user_service.change_password(
+        user_id=current_user.id,
+        current_password=payload.current_password,
+        new_password=payload.new_password,
+    )
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/profile/deactivate",
+    summary="Deactivate current user profile",
+    description="Deactivate the authenticated user's own account.",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
+    },
+)
+async def deactivate_my_profile(
+    current_user: User = Depends(get_current_user),
+    service: UserService = Depends(get_user_service),
+):
+    await service.deactivate(current_user.id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # Admin / User management
@@ -131,67 +166,47 @@ async def get_user(
     return await service.get_user_by_id(user_id)
 
 
+
+
 @router.post(
-    "",
-    summary="Create user",
-    description="Create a new user (admin only).",
-    response_model=UserResponse,
-    status_code=status.HTTP_201_CREATED,
-    responses={
-        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
-        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
-        status.HTTP_409_CONFLICT: {"model": ProblemDetails},
-        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
-    },
-)
-async def create_user(
-    payload: UserCreate,
-    _admin: User = Depends(get_admin),
-    service: UserService = Depends(get_user_service),
-):
-    return await service.create_user(payload)
-
-
-@router.patch(
-    "/{user_id}",
-    summary="Update user",
-    description="Partially update an existing user (admin only).",
-    response_model=UserResponse,
-    responses={
-        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
-        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
-        status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
-        status.HTTP_409_CONFLICT: {"model": ProblemDetails},
-        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
-    },
-)
-async def update_user(
-    user_id: int = Path(
-        description="ID of the user to update.",
-    ),
-    payload: UserUpdate = ...,
-    admin: User = Depends(get_admin),
-    service: UserService = Depends(get_user_service),
-):
-    return await service.update_user(user_id, payload, actor=admin)
-
-
-@router.delete(
-    "/{user_id}",
-    summary="Delete user",
-    description="Deactivate an existing user account (owner or admin).",
+    "/{user_id}/deactivate",
+    summary="Deactivate user",
+    description="Deactivate an existing user account (admin only).",
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
         status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
     },
 )
-async def delete_user(
+async def deactivate_user(
     user_id: int = Path(
         description="ID of the user to deactivate.",
     ),
-    current_user: User = Depends(get_current_user),
+    _admin: User = Depends(get_admin),
     service: UserService = Depends(get_user_service),
 ):
-    await service.delete_user(user_id, actor=current_user)
+    await service.deactivate(user_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/{user_id}/activate",
+    summary="Activate user",
+    description="Activate an existing user account (admin only).",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
+        status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
+    },
+)
+async def activate_user(
+    user_id: int = Path(
+        description="ID of the user to activate.",
+    ),
+    _admin: User = Depends(get_admin),
+    service: UserService = Depends(get_user_service),
+):
+    await service.activate(user_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

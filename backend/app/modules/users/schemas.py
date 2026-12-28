@@ -42,7 +42,6 @@ class UserCreate(UserBase):
 class UserUpdate(BaseModel):
     first_name: str | None = Field(default=None, min_length=1, max_length=100)
     last_name: str | None = Field(default=None, min_length=1, max_length=100)
-    email: EmailStr | None = Field(default=None, max_length=254)
 
     @field_validator("first_name")
     @classmethod
@@ -63,7 +62,7 @@ class UserUpdate(BaseModel):
         if not self.model_fields_set:
             raise ValueError("Update payload cannot be empty.")
 
-        non_nullable_fields = {"first_name", "last_name", "email"}
+        non_nullable_fields = {"first_name", "last_name"}
 
         for field in non_nullable_fields:
             if field in self.model_fields_set and getattr(self, field) is None:
@@ -71,6 +70,11 @@ class UserUpdate(BaseModel):
 
         return self
 
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(min_length=1)
+    new_password: str = Field(min_length=8, max_length=128)
+    
 
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
