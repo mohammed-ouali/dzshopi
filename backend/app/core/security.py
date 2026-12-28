@@ -2,6 +2,8 @@ from datetime import datetime, timedelta, timezone
 
 import jwt
 import secrets
+import hashlib
+
 from pwdlib import PasswordHash
 from pwdlib.hashers.argon2 import Argon2Hasher
 
@@ -88,3 +90,11 @@ def decode_token(token: str, expected_type: str = "access") -> dict:
         raise InvalidTokenException("Token missing jti")
 
     return payload
+
+
+def generate_password_reset_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def hash_password_reset_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()

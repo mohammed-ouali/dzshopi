@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, status, Response
+from fastapi import APIRouter, Depends, status, Response, BackgroundTasks
 from fastapi.security import HTTPAuthorizationCredentials
 
 from app.core.exception_handlers import ProblemDetails
 from app.modules.auth.dependencies import get_auth_service, get_current_user, bearer_scheme
-from app.modules.auth.schemas import LoginRequest, RefreshRequest, RegisterRequest, LogoutRequest, TokenResponse
+from app.modules.auth.schemas import LoginRequest, RefreshRequest, RegisterRequest, LogoutRequest, ForgotPasswordRequest, ResetPasswordRequest, TokenResponse
 from app.modules.auth.service import AuthService
 from app.modules.users.models import User
 
@@ -79,4 +79,47 @@ async def logout(
         access_token=credentials.credentials,
         refresh_token=payload.refresh_token,
     )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/forgot-password",
+    summary="Request password reset",
+    description="Send a password reset link if the email belongs to an active account.",
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def forgot_password(
+    payload: ForgotPasswordRequest,
+    background_tasks: BackgroundTasks,
+    service: AuthService = Depends(get_auth_service),
+):
+    email_data = await service.forgot_password(payload)
+
+    if email_data:
+        background_tasks.add_task(
+            service.email_service.send_password_reset_email,
+            **email_data,
+        )
+
+    return {
+        "message": "If the email is associated with an account, a password reset link will be sent."
+    }
+
+
+@router.post(
+    "/reset-password",
+    summary="Reset password",
+    description="Reset the account password using a valid reset token.",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        status.HTTP_400_BAD_REQUEST: {"model": ProblemDetails},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
+    },
+)
+async def reset_password(
+    payload: ResetPasswordRequest,
+    service: AuthService = Depends(get_auth_service),
+) -> Response:
+    await service.reset_password(payload)
+
     return Response(status_code=status.HTTP_204_NO_CONTENT)

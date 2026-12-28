@@ -5,7 +5,7 @@ from app.core.exception_handlers import ProblemDetails
 from app.modules.auth.dependencies import get_admin, get_current_user
 from app.modules.users.dependencies import get_user_service
 from app.modules.users.models import User
-from app.modules.users.schemas import UserCreate, UserResponse, UserUpdate
+from app.modules.users.schemas import ChangePasswordRequest, UserResponse, UserUpdate
 from app.modules.users.service import UserService
 from app.shared.pagination import PaginatedResponse
 
@@ -53,6 +53,23 @@ async def update_my_profile(
     service: UserService = Depends(get_user_service),
 ):
     return await service.update_user(current_user.id, payload)
+
+@router.patch(
+    "/me/password",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def change_password(
+    payload: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    user_service: UserService = Depends(get_user_service),
+) -> Response:
+    await user_service.change_password(
+        user_id=current_user.id,
+        current_password=payload.current_password,
+        new_password=payload.new_password,
+    )
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post(
