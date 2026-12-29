@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Path, Query, status
 
 from app.core.exception_handlers import ProblemDetails
+from app.core.rate_limiter import create_rate_limiter
 from app.modules.auth.dependencies import (
     get_admin,
     get_current_user,
@@ -23,6 +24,12 @@ router = APIRouter(
 )
 
 
+create_order_limiter = create_rate_limiter(
+    limit=10,
+    window=60,
+    identifier="create_order",
+)
+
 # Orders
 
 
@@ -33,6 +40,7 @@ router = APIRouter(
         "Retrieve a paginated list of all orders with optional filtering and sorting (admin only)."
     ),
     response_model=PaginatedResponse[OrderResponse],
+    dependencies=[Depends(create_order_limiter)],
     responses={
         status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
         status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},

@@ -5,21 +5,14 @@ from redis import Redis
 
 from app.core.exceptions import AdminRequiredException, InvalidTokenException
 from app.core.security import decode_token
-from app.core.redis import redis_client
-from app.core.email import EmailService
+from app.core.redis import get_redis, redis_client
+from app.core.email import EmailService, get_email_service
 from app.modules.auth.service import AuthService
 from app.modules.users.dependencies import get_user_service
 from app.modules.users.models import User
 from app.modules.users.service import UserService
 
 bearer_scheme = HTTPBearer(auto_error=False)
-
-def get_redis() -> Redis:
-    return redis_client
-
-def get_email_service() -> EmailService:
-    return EmailService()
-
 
 def get_auth_service(
     user_service: UserService = Depends(get_user_service),
