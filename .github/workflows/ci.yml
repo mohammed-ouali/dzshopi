@@ -41,6 +41,8 @@ jobs:
         working-directory: backend
 
     env:
+      APP_NAME: DzShopi
+      VERSION: "0.1.0"
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/dzshopi_test
       POSTGRES_DB: dzshopi_test
       POSTGRES_USER: postgres
