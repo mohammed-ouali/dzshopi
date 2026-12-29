@@ -3,6 +3,7 @@ import logging
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.modules.orders.models import Order, OrderItem
 from app.modules.products.exceptions import (
@@ -28,8 +29,17 @@ class ReviewService:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def _get_by_id(self, review_id: int) -> Review | None:
+    async def _get_by_id(
+        self,
+        review_id: int,
+        load_relations: bool = False,
+    ) -> Review | None:
         query = select(Review).where(Review.id == review_id)
+        if load_relations:
+            query = query.options(
+                selectinload(Review.user),
+                selectinload(Review.product),
+            )
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 
@@ -150,9 +160,7 @@ class ReviewService:
                 user_id,
                 data.product_id,
             )
-            raise ProductInactiveException(
-                "Cannot create a review for an inactive product."
-            )
+            raise ProductInactiveException("Cannot create a review for an inactive product.")
 
         has_ordered = await self._has_user_ordered_product(user_id, data.product_id)
         if not has_ordered:
@@ -225,9 +233,7 @@ class ReviewService:
                 current_user.id,
                 review.user_id,
             )
-            raise ReviewForbiddenException(
-                "You can only update your own review."
-            )
+            raise ReviewForbiddenException("You can only update your own review.")
 
         if not review.is_active:
             logger.warning(
@@ -273,9 +279,7 @@ class ReviewService:
                 current_user.id,
                 review.user_id,
             )
-            raise ReviewForbiddenException(
-                "You can only deactivate your own review."
-            )
+            raise ReviewForbiddenException("You can only deactivate your own review.")
 
         if not review.is_active:
             logger.info(
@@ -301,7 +305,7 @@ class ReviewService:
             raise
 
     async def activate(self, review_id: int) -> None:
-        review = await self._get_by_id(review_id)
+        review = await self._get_by_id(review_id, load_relations=True)
         if review is None:
             logger.warning("review_id=%s reason=review_not_found", review_id)
             raise ReviewNotFoundException()
@@ -318,7 +322,6 @@ class ReviewService:
 
         if not review.product.is_active:
             raise ProductNotFoundException()
-
 
         try:
             review.is_active = True

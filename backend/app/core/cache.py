@@ -1,7 +1,8 @@
 import logging
-from fastapi import Depends
 
+from fastapi import Depends
 from redis.asyncio import Redis
+
 from app.core.redis import get_redis
 
 logger = logging.getLogger(__name__)
@@ -42,9 +43,7 @@ class CacheService:
                 await self.redis.unlink(key)
 
         except Exception:
-            logger.exception(
-                "Redis product cards invalidation failed"
-            )
+            logger.exception("Redis product cards invalidation failed")
 
     async def invalidate_categories(self) -> None:
         try:
@@ -53,11 +52,9 @@ class CacheService:
                 count=100,
             ):
                 await self.redis.unlink(key)
-    
+
         except Exception:
-            logger.exception(
-                "Redis categories cache invalidation failed"
-            )
+            logger.exception("Redis categories cache invalidation failed")
 
 
 def get_cache_service(

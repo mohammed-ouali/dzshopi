@@ -1,12 +1,11 @@
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-
 from redis import Redis
 
-from app.core.exceptions import AdminRequiredException, InvalidTokenException
-from app.core.security import decode_token
-from app.core.redis import get_redis, redis_client
 from app.core.email import EmailService, get_email_service
+from app.core.exceptions import AdminRequiredException, InvalidTokenException
+from app.core.redis import get_redis, redis_client
+from app.core.security import decode_token
 from app.modules.auth.service import AuthService
 from app.modules.users.dependencies import get_user_service
 from app.modules.users.models import User
@@ -14,16 +13,13 @@ from app.modules.users.service import UserService
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
+
 def get_auth_service(
     user_service: UserService = Depends(get_user_service),
     email_service: EmailService = Depends(get_email_service),
-    redis: Redis = Depends(get_redis)
+    redis: Redis = Depends(get_redis),
 ) -> AuthService:
-    return AuthService(
-        user_service=user_service,
-        email_service=email_service,
-        redis=redis
-    )
+    return AuthService(user_service=user_service, email_service=email_service, redis=redis)
 
 
 async def _resolve_user_from_token(
@@ -36,7 +32,7 @@ async def _resolve_user_from_token(
 
     if await redis_client.exists(f"access:revoked:{jti}"):
         raise InvalidTokenException("Access token has been revoked.")
-    
+
     subject = payload.get("sub")
     if not subject:
         raise InvalidTokenException("Token subject is missing.")

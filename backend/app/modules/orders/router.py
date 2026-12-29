@@ -40,7 +40,6 @@ create_order_limiter = create_rate_limiter(
         "Retrieve a paginated list of all orders with optional filtering and sorting (admin only)."
     ),
     response_model=PaginatedResponse[OrderResponse],
-    dependencies=[Depends(create_order_limiter)],
     responses={
         status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
         status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
@@ -158,7 +157,6 @@ async def get_my_orders(
     responses={
         status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
         status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
-        status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
     },
 )
@@ -240,10 +238,12 @@ async def get_order(
     description="Create a new order. Available to both guests and registered users.",
     response_model=OrderResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(create_order_limiter)],
     responses={
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
         status.HTTP_409_CONFLICT: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"model": ProblemDetails},
     },
 )
 async def create_order(

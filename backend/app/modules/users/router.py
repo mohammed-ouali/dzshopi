@@ -43,7 +43,6 @@ async def get_my_profile(
     responses={
         status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
-        status.HTTP_409_CONFLICT: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
     },
 )
@@ -54,9 +53,17 @@ async def update_my_profile(
 ):
     return await service.update_user(current_user.id, payload)
 
+
 @router.patch(
     "/me/password",
+    summary="Change current user password",
+    description="Change the authenticated user's password after verifying the current password.",
     status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
+    },
 )
 async def change_password(
     payload: ChangePasswordRequest,
@@ -164,8 +171,6 @@ async def get_user(
     service: UserService = Depends(get_user_service),
 ):
     return await service.get_user_by_id(user_id)
-
-
 
 
 @router.post(

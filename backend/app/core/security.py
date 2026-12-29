@@ -1,9 +1,8 @@
+import hashlib
+import secrets
 from datetime import datetime, timedelta, timezone
 
 import jwt
-import secrets
-import hashlib
-
 from pwdlib import PasswordHash
 from pwdlib.hashers.argon2 import Argon2Hasher
 
@@ -84,7 +83,7 @@ def decode_token(token: str, expected_type: str = "access") -> dict:
         raise InvalidTokenException(
             f"Invalid token type. Expected '{expected_type}', got '{token_type}'"
         )
-    
+
     jti = payload.get("jti")
     if not isinstance(jti, str) or not jti:
         raise InvalidTokenException("Token missing jti")

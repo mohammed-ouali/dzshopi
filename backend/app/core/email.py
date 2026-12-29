@@ -1,5 +1,6 @@
-import resend
 import asyncio
+
+import resend
 
 from app.core.config import settings
 

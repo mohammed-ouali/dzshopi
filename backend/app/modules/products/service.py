@@ -20,7 +20,6 @@ from app.modules.products.exceptions import (
     ProductVariantSKUAlreadyExistsException,
 )
 from app.modules.products.models import Product, ProductImage, ProductVariant
-from app.modules.reviews.models import Review
 from app.modules.products.schemas import (
     ProductCardResponse,
     ProductCreate,
@@ -28,6 +27,7 @@ from app.modules.products.schemas import (
     ProductVariantCreate,
     ProductVariantUpdate,
 )
+from app.modules.reviews.models import Review
 
 logger = logging.getLogger(__name__)
 
@@ -118,7 +118,7 @@ class ProductService:
             product_id,
             load_relations=True,
         )
-        if product is None :
+        if product is None:
             logger.warning("product_id=%s reason=product_not_found", product_id)
             raise ProductNotFoundException()
         return product
@@ -216,9 +216,9 @@ class ProductService:
                 selectinload(Product.images),
                 selectinload(Product.variants),
                 with_loader_criteria(
-                ProductVariant,
-                ProductVariant.is_active.is_(True),
-            ),
+                    ProductVariant,
+                    ProductVariant.is_active.is_(True),
+                ),
             )
         )
         result = await self.session.execute(query)
@@ -263,10 +263,7 @@ class ProductService:
         if cached is not None:
             try:
                 data = json.loads(cached)
-                items = [
-                    ProductCardResponse.model_validate(item)
-                    for item in data["items"]
-                ]
+                items = [ProductCardResponse.model_validate(item) for item in data["items"]]
                 total = int(data["total"])
                 return items, total
             except (ValueError, TypeError, KeyError):
@@ -312,9 +309,9 @@ class ProductService:
                 selectinload(Product.images),
                 selectinload(Product.variants),
                 with_loader_criteria(
-                ProductVariant,
-                ProductVariant.is_active.is_(True),
-            ),
+                    ProductVariant,
+                    ProductVariant.is_active.is_(True),
+                ),
             )
             .offset((page - 1) * limit)
             .limit(limit)
@@ -400,9 +397,7 @@ class ProductService:
             )
 
             await self.session.execute(
-                update(Review)
-                .where(Review.product_id == product_id)
-                .values(is_active=False)
+                update(Review).where(Review.product_id == product_id).values(is_active=False)
             )
 
             await self.session.commit()
@@ -429,9 +424,7 @@ class ProductService:
             product.is_active = True
 
             await self.session.execute(
-                update(Review)
-                .where(Review.product_id == product_id)
-                .values(is_active=True)
+                update(Review).where(Review.product_id == product_id).values(is_active=True)
             )
 
             await self.session.commit()
@@ -477,7 +470,7 @@ class ProductService:
     ) -> ProductVariant:
         await self.get_product(product_id)
         variant = await self._get_variant_by_id(product_id, variant_id)
-        if variant is None :
+        if variant is None:
             logger.warning(
                 "product_id=%s variant_id=%s reason=product_variant_not_found",
                 product_id,
@@ -544,7 +537,7 @@ class ProductService:
         variant_id: int,
         data: ProductVariantUpdate,
     ) -> ProductVariant:
-        product = await self.get_product(product_id)
+        await self.get_product(product_id)
         variant = await self._get_variant_by_id(product_id, variant_id)
         if variant is None:
             logger.warning(
@@ -764,7 +757,6 @@ class ProductService:
                     cleanup_exc,
                 )
             raise
-
 
     async def delete_image(self, product_id: int, image_id: int) -> None:
         await self.get_product(product_id)

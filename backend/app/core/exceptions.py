@@ -5,9 +5,15 @@ class DomainException(Exception):
     status_code = status.HTTP_400_BAD_REQUEST
     title = "Domain Error"
     default_message = "A domain error occurred."
+    headers: dict[str, str] | None = None
 
-    def __init__(self, message: str | None = None) -> None:
+    def __init__(
+        self,
+        message: str | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> None:
         self.message = message if message is not None else self.default_message
+        self.headers = headers
         super().__init__(self.message)
 
 
@@ -39,3 +45,9 @@ class AdminRequiredException(DomainException):
     status_code = status.HTTP_403_FORBIDDEN
     title = "Forbidden"
     default_message = "Admin privileges are required to perform this action."
+
+
+class RateLimitExceededException(DomainException):
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    title = "Too Many Requests"
+    default_message = "Too many requests. Please try again later."

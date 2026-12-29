@@ -11,5 +11,3 @@ class CartItemNotFoundException(DomainException):
     status_code = 404
     title = "Cart Item Not Found"
     default_message = "The requested cart item could not be found."
-
-

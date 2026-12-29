@@ -114,6 +114,8 @@ async def get_product_card(
     description="Retrieve a paginated list of products with optional filtering and sorting.",
     response_model=PaginatedResponse[ProductResponse],
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
     },
 )
@@ -167,9 +169,11 @@ async def get_products(
 @router.get(
     "/{product_id}",
     summary="Get product",
-    description="Retrieve a product by ID, including its variants and images.",
+    description="Retrieve a product by ID (admin only).",
     response_model=ProductResponse,
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
     },
 )
@@ -193,7 +197,6 @@ async def get_product(
         status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
         status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
-        status.HTTP_409_CONFLICT: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
     },
 )
@@ -214,7 +217,6 @@ async def create_product(
         status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
         status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
-        status.HTTP_409_CONFLICT: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
     },
 )
@@ -282,6 +284,8 @@ async def activate_product(
     description="Retrieve a paginated list of product variants.",
     response_model=PaginatedResponse[ProductVariantResponse],
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
     },
@@ -323,6 +327,8 @@ async def get_product_variants(
     description="Retrieve a product variant.",
     response_model=ProductVariantResponse,
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
     },
 )
@@ -451,6 +457,8 @@ async def activate_product_variant(
     description="Retrieve all images belonging to a product.",
     response_model=list[ProductImageResponse],
     responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
     },
 )

@@ -12,8 +12,8 @@ from app.modules.categories.exceptions import (
 from app.modules.categories.models import Category
 from app.modules.categories.schemas import (
     CategoryCreate,
-    CategoryUpdate,
     CategoryResponse,
+    CategoryUpdate,
 )
 from app.modules.products.models import Product, ProductVariant
 
@@ -44,21 +44,14 @@ class CategoryService:
         is_active: bool | None = None,
     ) -> list[CategoryResponse]:
 
-        active_key = (
-            str(is_active).lower()
-            if is_active is not None
-            else "all"
-        )
+        active_key = str(is_active).lower() if is_active is not None else "all"
         cache_key = f"categories:all:{active_key}"
 
         cached = await self.cache.get(cache_key)
 
         if cached is not None:
             try:
-                return [
-                    CategoryResponse.model_validate(item)
-                    for item in json.loads(cached)
-                ]
+                return [CategoryResponse.model_validate(item) for item in json.loads(cached)]
             except (ValueError, TypeError):
                 logger.exception("Invalid categories cache data")
 
@@ -72,29 +65,34 @@ class CategoryService:
         result = await self.session.execute(query)
         categories = list(result.scalars().all())
 
-        responses = [
-            CategoryResponse.model_validate(category)
-            for category in categories
-        ]
+        responses = [CategoryResponse.model_validate(category) for category in categories]
 
         await self.cache.set(
             key=cache_key,
-            value=json.dumps([
-                response.model_dump(mode="json")
-                for response in responses
-            ]),
+            value=json.dumps([response.model_dump(mode="json") for response in responses]),
         )
 
         return responses
 
-    async def get_by_id(self, category_id: int) -> CategoryResponse:
+    async def get_by_id(
+        self,
+        category_id: int,
+        is_admin: bool = False,
+    ) -> CategoryResponse:
         cache_key = f"categories:{category_id}"
 
         cached = await self.cache.get(cache_key)
 
         if cached is not None:
             try:
-                return CategoryResponse.model_validate_json(cached)
+                response = CategoryResponse.model_validate_json(cached)
+                if not is_admin and not response.is_active:
+                    logger.warning(
+                        "category_id=%s reason=category_not_found",
+                        category_id,
+                    )
+                    raise CategoryNotFoundException()
+                return response
             except (ValueError, TypeError):
                 logger.exception(
                     "Invalid category cache data category_id=%s",
@@ -116,6 +114,13 @@ class CategoryService:
             key=cache_key,
             value=response.model_dump_json(),
         )
+
+        if not is_admin and not response.is_active:
+            logger.warning(
+                "category_id=%s reason=category_not_found",
+                category_id,
+            )
+            raise CategoryNotFoundException()
 
         return response
 
@@ -203,14 +208,10 @@ class CategoryService:
         try:
             category.is_active = False
 
-            product_ids = select(Product.id).where(
-                Product.category_id == category_id
-            )
+            product_ids = select(Product.id).where(Product.category_id == category_id)
 
             await self.session.execute(
-                update(Product)
-                .where(Product.category_id == category_id)
-                .values(is_active=False)
+                update(Product).where(Product.category_id == category_id).values(is_active=False)
             )
 
             await self.session.execute(

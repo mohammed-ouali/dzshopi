@@ -51,7 +51,7 @@ async def domain_exception_handler(
         instance=request.url.path,
     )
 
-    headers = {}
+    headers = dict(getattr(exception, "headers", None) or {})
 
     if exception.status_code == status.HTTP_401_UNAUTHORIZED:
         headers["WWW-Authenticate"] = "Bearer"

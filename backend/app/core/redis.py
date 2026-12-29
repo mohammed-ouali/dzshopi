@@ -7,5 +7,6 @@ redis_client = Redis.from_url(
     decode_responses=True,
 )
 
+
 def get_redis() -> Redis:
     return redis_client

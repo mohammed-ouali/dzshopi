@@ -1,24 +1,29 @@
-from fastapi import FastAPI, HTTPException, status
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, status
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
-from contextlib import asynccontextmanager
 
 import app.core.models
 from app.api.router import api_router
 from app.core.config import settings
 from app.core.database import engine
 from app.core.exception_handlers import (
+    ProblemDetails,
     domain_exception_handler,
     unhandled_exception_handler,
     validation_exception_handler,
 )
 from app.core.exceptions import DomainException
-from app.core.redis import redis_client
 from app.core.logging import setup_logging
+from app.core.redis import redis_client
 from app.middlewares.logging import RequestLoggingMiddleware
 
 setup_logging()
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -27,6 +32,7 @@ async def lifespan(app: FastAPI):
         yield
     finally:
         await redis_client.aclose()
+
 
 app = FastAPI(
     title=f"{settings.app_name} API",
@@ -40,7 +46,7 @@ app = FastAPI(
     ),
     version="0.1.0",
     debug=settings.debug,
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 
@@ -57,8 +63,11 @@ async def check_health():
 @app.get(
     "/health/ready",
     summary="Readiness check",
-    description="Check whether the API can connect to its database.",
+    description="Check whether the API can connect to its database and Redis.",
     tags=["Health"],
+    responses={
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ProblemDetails},
+    },
 )
 async def check_readiness():
     try:
@@ -66,9 +75,17 @@ async def check_readiness():
             await connection.execute(text("SELECT 1"))
         await redis_client.ping()
     except Exception:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        problem = ProblemDetails(
+            type="about:blank",
+            title="Service Unavailable",
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Service is not ready.",
+            instance="/health/ready",
+        )
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content=jsonable_encoder(problem),
+            media_type="application/problem+json",
         )
 
     return {"status": "ready"}

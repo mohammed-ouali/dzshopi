@@ -26,8 +26,7 @@ router = APIRouter(
     "",
     summary="List reviews",
     description=(
-        "Retrieve all reviews, including inactive reviews, "
-        "with optional filtering (admin only)."
+        "Retrieve all reviews, including inactive reviews, with optional filtering (admin only)."
     ),
     response_model=list[ReviewResponse],
     responses={
@@ -207,7 +206,11 @@ async def update_review(
 @router.post(
     "/{review_id}/deactivate",
     summary="Deactivate review",
-    description="Deactivate a review. Users can deactivate their own review; admins can deactivate any review.",
+    description=(
+        "Deactivate a review."
+        "Users can deactivate their own review;"
+        "admins can deactivate any review."
+    ),
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
         status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},

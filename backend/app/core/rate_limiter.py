@@ -1,9 +1,10 @@
-from fastapi import HTTPException, Request, Depends, status
 from collections.abc import Awaitable, Callable
+
+from fastapi import Depends, Request
 from redis.asyncio import Redis
 
+from app.core.exceptions import RateLimitExceededException
 from app.core.redis import get_redis
-
 
 RATE_LIMIT_SCRIPT = """
 local current = redis.call("INCR", KEYS[1])
@@ -42,28 +43,15 @@ class RateLimiter:
         )
 
         if current > self.limit:
-            raise HTTPException(
-                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail="Too many requests. Please try again later.",
+            raise RateLimitExceededException(
                 headers={"Retry-After": str(self.window)},
             )
 
 
-def create_rate_limiter(
-        limit: int,
-        window: int,
-        identifier: str
-)-> Callable[..., Awaitable[None]]:
-    async def dependency(
-            request: Request,
-            redis: Redis = Depends(get_redis)
-    ) -> None:
-        limiter = RateLimiter(
-            redis=redis,
-            limit=limit,
-            window=window,
-            identifier=identifier
-        )
+def create_rate_limiter(limit: int, window: int, identifier: str) -> Callable[..., Awaitable[None]]:
+    async def dependency(request: Request, redis: Redis = Depends(get_redis)) -> None:
+        limiter = RateLimiter(redis=redis, limit=limit, window=window, identifier=identifier)
 
         await limiter(request)
+
     return dependency

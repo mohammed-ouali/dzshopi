@@ -176,9 +176,7 @@ class OrderService:
             "status": Order.status,
         }
         sort_column = sort_columns.get(sort_by, Order.created_at)
-        query = query.order_by(
-            sort_column.asc() if order == "asc" else sort_column.desc()
-        )
+        query = query.order_by(sort_column.asc() if order == "asc" else sort_column.desc())
 
         offset = (page - 1) * limit
         orders_result = await self.session.execute(query.offset(offset).limit(limit))
@@ -273,9 +271,7 @@ class OrderService:
             else:
                 if not data.items:
                     logger.warning("reason=empty_guest_order_items")
-                    raise EmptyOrderItemsException(
-                        "An order must contain at least one item."
-                    )
+                    raise EmptyOrderItemsException("An order must contain at least one item.")
                 for item in data.items:
                     qty_by_variant[item.product_variant_id] = (
                         qty_by_variant.get(item.product_variant_id, 0) + item.quantity
@@ -295,7 +291,9 @@ class OrderService:
                 )
                 if variant.stock_quantity < quantity:
                     logger.warning(
-                        "user_id=%s variant_id=%s requested=%s available=%s reason=insufficient_stock",
+                        "user_id=%s "
+                        "variant_id=%s requested=%s "
+                        "available=%s reason=insufficient_stock",
                         user_id,
                         variant_id,
                         quantity,
@@ -342,9 +340,7 @@ class OrderService:
             self.session.add(order)
 
             if cart is not None:
-                await self.session.execute(
-                    delete(CartItem).where(CartItem.cart_id == cart.id)
-                )
+                await self.session.execute(delete(CartItem).where(CartItem.cart_id == cart.id))
 
             await self.session.commit()
             await self.session.refresh(order)
@@ -369,6 +365,8 @@ class OrderService:
             logger.warning("order_id=%s reason=guest_cancel_attempt", order_id)
             raise OrderCancellationNotAllowedException()
 
+        actor_id = actor.id
+
         try:
             order = await self.get_order_by_id(
                 order_id,
@@ -383,7 +381,7 @@ class OrderService:
                 logger.info(
                     "order_id=%s actor_id=%s reason=order_already_cancelled",
                     order_id,
-                    actor.id,
+                    actor_id,
                 )
                 return order
 
@@ -391,12 +389,10 @@ class OrderService:
                 logger.warning(
                     "order_id=%s actor_id=%s status=%s reason=cancel_non_pending_forbidden",
                     order_id,
-                    actor.id,
+                    actor_id,
                     current_status,
                 )
-                raise InvalidOrderStatusTransitionException(
-                    "Only pending orders can be cancelled."
-                )
+                raise InvalidOrderStatusTransitionException("Only pending orders can be cancelled.")
 
             await self._restore_order_stock(order)
             order.status = OrderStatus.CANCELLED
@@ -406,7 +402,7 @@ class OrderService:
             logger.info(
                 "order_id=%s actor_id=%s reason=order_cancelled",
                 order_id,
-                actor.id,
+                actor_id,
             )
             return order
         except Exception:
@@ -414,7 +410,7 @@ class OrderService:
             logger.exception(
                 "order_id=%s actor_id=%s reason=order_cancellation_failed",
                 order_id,
-                actor.id,
+                actor_id,
             )
             raise
 
@@ -440,15 +436,9 @@ class OrderService:
                 )
                 return order
 
-            if (
-                current_status != OrderStatus.CANCELLED
-                and status == OrderStatus.CANCELLED
-            ):
+            if current_status != OrderStatus.CANCELLED and status == OrderStatus.CANCELLED:
                 await self._restore_order_stock(order)
-            elif (
-                current_status == OrderStatus.CANCELLED
-                and status != OrderStatus.CANCELLED
-            ):
+            elif current_status == OrderStatus.CANCELLED and status != OrderStatus.CANCELLED:
                 await self._deduct_order_stock(order)
 
             order.status = status
