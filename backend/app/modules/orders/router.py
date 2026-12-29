@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Path, Query, status
 
 from app.core.exception_handlers import ProblemDetails
+from app.core.rate_limiter import create_rate_limiter
 from app.modules.auth.dependencies import (
     get_admin,
     get_current_user,
@@ -22,6 +23,12 @@ router = APIRouter(
     tags=["Orders"],
 )
 
+
+create_order_limiter = create_rate_limiter(
+    limit=10,
+    window=60,
+    identifier="create_order",
+)
 
 # Orders
 
@@ -150,7 +157,6 @@ async def get_my_orders(
     responses={
         status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
         status.HTTP_403_FORBIDDEN: {"model": ProblemDetails},
-        status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
     },
 )
@@ -232,10 +238,12 @@ async def get_order(
     description="Create a new order. Available to both guests and registered users.",
     response_model=OrderResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(create_order_limiter)],
     responses={
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
         status.HTTP_409_CONFLICT: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"model": ProblemDetails},
     },
 )
 async def create_order(

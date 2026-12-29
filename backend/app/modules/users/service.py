@@ -132,7 +132,7 @@ class UserService:
             return user
         except Exception:
             await self.session.rollback()
-            logger.exception("email=%s reason=user_update_failed", user_update.email)
+            logger.exception("user_id=%s reason=user_update_failed", user_id)
             raise
 
     async def update_password(
@@ -141,22 +141,20 @@ class UserService:
         new_password: str,
     ) -> None:
         user = await self._get_by_id(user_id)
-    
+
         if not user or not user.is_active:
-            raise UserNotFoundException(
-                f"User with id {user_id} not found"
-            )
-    
+            raise UserNotFoundException(f"User with id {user_id} not found")
+
         try:
             user.password_hash = get_password_hash(new_password)
-    
+
             await self.session.commit()
-    
+
             logger.info(
                 "user_id=%s reason=password_updated",
                 user_id,
             )
-    
+
         except Exception:
             await self.session.rollback()
             logger.exception(
@@ -172,20 +170,17 @@ class UserService:
         new_password: str,
     ) -> None:
         user = await self._get_by_id(user_id)
-    
+
         if not user or not user.is_active:
-            raise UserNotFoundException(
-                f"User with id {user_id} not found"
-            )
-    
+            raise UserNotFoundException(f"User with id {user_id} not found")
+
         if not verify_password(current_password, user.password_hash):
             raise InvalidCredentialsException()
-    
+
         await self.update_password(
             user_id=user_id,
             new_password=new_password,
         )
-
 
     async def deactivate(self, user_id: int) -> None:
         user = await self._get_by_id(user_id)
@@ -201,9 +196,7 @@ class UserService:
             user.is_active = False
 
             await self.session.execute(
-                update(Review)
-                .where(Review.user_id == user_id)
-                .values(is_active=False)
+                update(Review).where(Review.user_id == user_id).values(is_active=False)
             )
 
             await self.session.commit()
@@ -227,9 +220,7 @@ class UserService:
             user.is_active = True
 
             await self.session.execute(
-                update(Review)
-                .where(Review.user_id == user_id)
-                .values(is_active=True)
+                update(Review).where(Review.user_id == user_id).values(is_active=True)
             )
             await self.session.commit()
             logger.info("user_id=%s reason=user_activated", user_id)

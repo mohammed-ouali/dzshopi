@@ -1,9 +1,19 @@
-from fastapi import APIRouter, Depends, status, Response, BackgroundTasks
+from fastapi import APIRouter, BackgroundTasks, Depends, Response, status
 from fastapi.security import HTTPAuthorizationCredentials
 
 from app.core.exception_handlers import ProblemDetails
-from app.modules.auth.dependencies import get_auth_service, get_current_user, bearer_scheme
-from app.modules.auth.schemas import LoginRequest, RefreshRequest, RegisterRequest, LogoutRequest, ForgotPasswordRequest, ResetPasswordRequest, TokenResponse
+from app.core.exceptions import InvalidTokenException
+from app.core.rate_limiter import create_rate_limiter
+from app.modules.auth.dependencies import bearer_scheme, get_auth_service, get_current_user
+from app.modules.auth.schemas import (
+    ForgotPasswordRequest,
+    LoginRequest,
+    LogoutRequest,
+    RefreshRequest,
+    RegisterRequest,
+    ResetPasswordRequest,
+    TokenResponse,
+)
 from app.modules.auth.service import AuthService
 from app.modules.users.models import User
 
@@ -13,15 +23,42 @@ router = APIRouter(
 )
 
 
+register_limiter = create_rate_limiter(
+    limit=5,
+    window=60,
+    identifier="register",
+)
+
+login_limiter = create_rate_limiter(
+    limit=5,
+    window=60,
+    identifier="login",
+)
+
+forgot_password_limiter = create_rate_limiter(
+    limit=3,
+    window=60,
+    identifier="forgot_password",
+)
+
+reset_password_limiter = create_rate_limiter(
+    limit=5,
+    window=60,
+    identifier="reset_password",
+)
+
+
 @router.post(
     "/register",
     summary="Register user",
     description="Create a new user account.",
     response_model=TokenResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(register_limiter)],
     responses={
         status.HTTP_409_CONFLICT: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"model": ProblemDetails},
     },
 )
 async def register(
@@ -36,9 +73,11 @@ async def register(
     summary="Login",
     description="Authenticate with email and password and receive access and refresh tokens.",
     response_model=TokenResponse,
+    dependencies=[Depends(login_limiter)],
     responses={
         status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"model": ProblemDetails},
     },
 )
 async def login(
@@ -67,14 +106,22 @@ async def refresh(
 
 @router.post(
     "/logout",
+    summary="Logout",
+    description="Revoke the current access token and invalidate the provided refresh token.",
     status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
+    },
 )
 async def logout(
     payload: LogoutRequest,
-    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     current_user: User = Depends(get_current_user),
     auth_service: AuthService = Depends(get_auth_service),
 ) -> Response:
+    if credentials is None or not credentials.credentials:
+        raise InvalidTokenException("Authentication credentials were not provided.")
     await auth_service.logout(
         access_token=credentials.credentials,
         refresh_token=payload.refresh_token,
@@ -87,6 +134,11 @@ async def logout(
     summary="Request password reset",
     description="Send a password reset link if the email belongs to an active account.",
     status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(forgot_password_limiter)],
+    responses={
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"model": ProblemDetails},
+    },
 )
 async def forgot_password(
     payload: ForgotPasswordRequest,
@@ -111,9 +163,11 @@ async def forgot_password(
     summary="Reset password",
     description="Reset the account password using a valid reset token.",
     status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(reset_password_limiter)],
     responses={
-        status.HTTP_400_BAD_REQUEST: {"model": ProblemDetails},
+        status.HTTP_401_UNAUTHORIZED: {"model": ProblemDetails},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"model": ProblemDetails},
     },
 )
 async def reset_password(

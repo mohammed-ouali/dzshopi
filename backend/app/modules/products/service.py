@@ -1,9 +1,11 @@
+import json
 import logging
 
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload, with_loader_criteria
 
+from app.core.cache import CacheService
 from app.core.storage import ImageKitStorage
 from app.core.storage import storage as default_storage
 from app.modules.categories.exceptions import CategoryNotFoundException
@@ -18,7 +20,6 @@ from app.modules.products.exceptions import (
     ProductVariantSKUAlreadyExistsException,
 )
 from app.modules.products.models import Product, ProductImage, ProductVariant
-from app.modules.reviews.models import Review
 from app.modules.products.schemas import (
     ProductCardResponse,
     ProductCreate,
@@ -26,6 +27,7 @@ from app.modules.products.schemas import (
     ProductVariantCreate,
     ProductVariantUpdate,
 )
+from app.modules.reviews.models import Review
 
 logger = logging.getLogger(__name__)
 
@@ -48,9 +50,11 @@ class ProductService:
     def __init__(
         self,
         session: AsyncSession,
+        cache: CacheService,
         storage: ImageKitStorage | None = None,
     ) -> None:
         self.session = session
+        self.cache = cache
         self.storage = storage or default_storage
 
     # Private lookup helpers
@@ -114,7 +118,7 @@ class ProductService:
             product_id,
             load_relations=True,
         )
-        if product is None :
+        if product is None:
             logger.warning("product_id=%s reason=product_not_found", product_id)
             raise ProductNotFoundException()
         return product
@@ -192,6 +196,19 @@ class ProductService:
         )
 
     async def get_product_card(self, product_id: int) -> ProductCardResponse:
+        cache_key = f"product_cards:{product_id}"
+
+        cached = await self.cache.get(cache_key)
+
+        if cached is not None:
+            try:
+                return ProductCardResponse.model_validate_json(cached)
+            except (ValueError, TypeError):
+                logger.exception(
+                    "Invalid product card cache data product_id=%s",
+                    product_id,
+                )
+
         query = (
             select(Product)
             .where(Product.id == product_id)
@@ -199,9 +216,9 @@ class ProductService:
                 selectinload(Product.images),
                 selectinload(Product.variants),
                 with_loader_criteria(
-                ProductVariant,
-                ProductVariant.is_active.is_(True),
-            ),
+                    ProductVariant,
+                    ProductVariant.is_active.is_(True),
+                ),
             )
         )
         result = await self.session.execute(query)
@@ -209,7 +226,14 @@ class ProductService:
         if product is None or not product.is_active:
             logger.warning("product_id=%s reason=product_not_found", product_id)
             raise ProductNotFoundException()
-        return self.create_product_card(product)
+        card = self.create_product_card(product)
+
+        await self.cache.set(
+            key=cache_key,
+            value=card.model_dump_json(),
+        )
+
+        return card
 
     async def get_product_cards(
         self,
@@ -220,6 +244,31 @@ class ProductService:
         sort_by: str | None = None,
         order: str | None = None,
     ) -> tuple[list[ProductCardResponse], int]:
+        params_key = json.dumps(
+            {
+                "page": page,
+                "limit": limit,
+                "q": q.strip().lower() if q and q.strip() else None,
+                "category_id": category_id,
+                "sort_by": sort_by or "id",
+                "order": (order or "asc").lower(),
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        cache_key = f"product_cards:list:{params_key}"
+
+        cached = await self.cache.get(cache_key)
+
+        if cached is not None:
+            try:
+                data = json.loads(cached)
+                items = [ProductCardResponse.model_validate(item) for item in data["items"]]
+                total = int(data["total"])
+                return items, total
+            except (ValueError, TypeError, KeyError):
+                logger.exception("Invalid product cards cache data")
+
         query = select(Product)
         count_query = select(func.count()).select_from(Product)
 
@@ -260,16 +309,28 @@ class ProductService:
                 selectinload(Product.images),
                 selectinload(Product.variants),
                 with_loader_criteria(
-                ProductVariant,
-                ProductVariant.is_active.is_(True),
-            ),
+                    ProductVariant,
+                    ProductVariant.is_active.is_(True),
+                ),
             )
             .offset((page - 1) * limit)
             .limit(limit)
         )
         result = await self.session.execute(query)
         products = list(result.scalars().all())
-        return [self.create_product_card(product) for product in products], total
+        items = [self.create_product_card(product) for product in products]
+
+        await self.cache.set(
+            key=cache_key,
+            value=json.dumps(
+                {
+                    "items": [item.model_dump(mode="json") for item in items],
+                    "total": total,
+                }
+            ),
+        )
+
+        return items, total
 
     async def create_product(self, data: ProductCreate) -> Product:
         await self._ensure_active_category(data.category_id)
@@ -283,6 +344,7 @@ class ProductService:
             self.session.add(product)
             await self.session.commit()
             await self.session.refresh(product)
+            await self.cache.invalidate_product_cards()
             logger.info("product_id=%s reason=product_created", product.id)
             return product
         except Exception:
@@ -307,6 +369,7 @@ class ProductService:
 
             await self.session.commit()
             await self.session.refresh(product)
+            await self.cache.invalidate_product_cards()
             logger.info("product_id=%s reason=product_updated", product_id)
             return product
         except Exception:
@@ -334,12 +397,11 @@ class ProductService:
             )
 
             await self.session.execute(
-                update(Review)
-                .where(Review.product_id == product_id)
-                .values(is_active=False)
+                update(Review).where(Review.product_id == product_id).values(is_active=False)
             )
 
             await self.session.commit()
+            await self.cache.invalidate_product_cards()
             logger.info("product_id=%s reason=product_deactivated", product_id)
         except Exception:
             await self.session.rollback()
@@ -362,12 +424,11 @@ class ProductService:
             product.is_active = True
 
             await self.session.execute(
-                update(Review)
-                .where(Review.product_id == product_id)
-                .values(is_active=True)
+                update(Review).where(Review.product_id == product_id).values(is_active=True)
             )
 
             await self.session.commit()
+            await self.cache.invalidate_product_cards()
             logger.info("product_id=%s reason=product_activated", product_id)
         except Exception:
             await self.session.rollback()
@@ -409,7 +470,7 @@ class ProductService:
     ) -> ProductVariant:
         await self.get_product(product_id)
         variant = await self._get_variant_by_id(product_id, variant_id)
-        if variant is None :
+        if variant is None:
             logger.warning(
                 "product_id=%s variant_id=%s reason=product_variant_not_found",
                 product_id,
@@ -454,6 +515,7 @@ class ProductService:
             self.session.add(variant)
             await self.session.commit()
             await self.session.refresh(variant)
+            await self.cache.invalidate_product_cards()
             logger.info(
                 "product_id=%s variant_id=%s reason=product_variant_created",
                 product_id,
@@ -475,7 +537,7 @@ class ProductService:
         variant_id: int,
         data: ProductVariantUpdate,
     ) -> ProductVariant:
-        product = await self.get_product(product_id)
+        await self.get_product(product_id)
         variant = await self._get_variant_by_id(product_id, variant_id)
         if variant is None:
             logger.warning(
@@ -504,6 +566,7 @@ class ProductService:
 
             await self.session.commit()
             await self.session.refresh(variant)
+            await self.cache.invalidate_product_cards()
             logger.info(
                 "product_id=%s variant_id=%s reason=product_variant_updated",
                 product_id,
@@ -545,6 +608,7 @@ class ProductService:
         try:
             variant.is_active = False
             await self.session.commit()
+            await self.cache.invalidate_product_cards()
             logger.info(
                 "product_id=%s variant_id=%s reason=product_variant_deactivated",
                 product_id,
@@ -592,6 +656,7 @@ class ProductService:
         try:
             variant.is_active = True
             await self.session.commit()
+            await self.cache.invalidate_product_cards()
             logger.info(
                 "product_id=%s variant_id=%s reason=product_variant_activated",
                 product_id,
@@ -673,6 +738,7 @@ class ProductService:
             self.session.add(image)
             await self.session.commit()
             await self.session.refresh(image)
+            await self.cache.invalidate_product_cards()
             logger.info(
                 "product_id=%s image_id=%s reason=product_image_uploaded",
                 product_id,
@@ -692,7 +758,6 @@ class ProductService:
                 )
             raise
 
-
     async def delete_image(self, product_id: int, image_id: int) -> None:
         await self.get_product(product_id)
         image = await self._get_image_by_id(product_id, image_id)
@@ -709,6 +774,7 @@ class ProductService:
         try:
             await self.session.delete(image)
             await self.session.commit()
+            await self.cache.invalidate_product_cards()
             logger.info(
                 "product_id=%s image_id=%s reason=product_image_deleted",
                 product_id,

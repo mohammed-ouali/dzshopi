@@ -9,6 +9,9 @@ class Settings(BaseSettings):
     app_name: str
     debug: bool
     database_url: str
+    postgres_db: str
+    postgres_user: str
+    postgres_password: str
     version: str
     imagekit_public_key: str
     imagekit_private_key: str

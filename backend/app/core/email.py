@@ -1,5 +1,6 @@
-import resend
 import asyncio
+
+import resend
 
 from app.core.config import settings
 
@@ -32,3 +33,7 @@ class EmailService:
             resend.Emails.send,
             params,
         )
+
+
+def get_email_service() -> EmailService:
+    return EmailService()

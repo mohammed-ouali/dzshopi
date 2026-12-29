@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Path, Query, status
+from fastapi import APIRouter, Depends, Path, status
 from fastapi.responses import Response
 
 from app.core.exception_handlers import ProblemDetails
@@ -21,7 +21,7 @@ router = APIRouter(
 @router.get(
     "",
     summary="List categories",
-    description="Retrieve all categories with optional filtering by active status.",
+    description="Retrieve active categories. Admins retrieve both active and inactive categories.",
     response_model=list[CategoryResponse],
     responses={
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ProblemDetails},
@@ -30,7 +30,7 @@ router = APIRouter(
 async def get_categories(
     _current_user: User | None = Depends(get_optional_user),
     service: CategoryService = Depends(get_category_service),
-):  
+):
     is_active = True
 
     if _current_user is not None and _current_user.is_admin:
@@ -42,7 +42,9 @@ async def get_categories(
 @router.get(
     "/{category_id}",
     summary="Get category",
-    description="Retrieve a category by ID.",
+    description=(
+        "Retrieve an active category by ID.Admins can retrieve both active and inactive categories."
+    ),
     response_model=CategoryResponse,
     responses={
         status.HTTP_404_NOT_FOUND: {"model": ProblemDetails},
@@ -55,7 +57,8 @@ async def get_category(
     _current_user: User | None = Depends(get_optional_user),
     service: CategoryService = Depends(get_category_service),
 ):
-    return await service.get_by_id(category_id)
+    is_admin = _current_user is not None and _current_user.is_admin
+    return await service.get_by_id(category_id, is_admin=is_admin)
 
 
 @router.post(

@@ -23,11 +23,7 @@ class CartService:
     # Private lookup helpers
 
     async def _get_cart_by_user_id(self, user_id: int) -> Cart | None:
-        query = (
-            select(Cart)
-            .where(Cart.user_id == user_id)
-            .options(selectinload(Cart.items))
-        )
+        query = select(Cart).where(Cart.user_id == user_id).options(selectinload(Cart.items))
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 
@@ -204,9 +200,7 @@ class CartService:
         cart = await self.get_cart(user_id)
 
         try:
-            await self.session.execute(
-                delete(CartItem).where(CartItem.cart_id == cart.id)
-            )
+            await self.session.execute(delete(CartItem).where(CartItem.cart_id == cart.id))
             await self.session.commit()
             logger.info(
                 "user_id=%s cart_id=%s reason=cart_cleared",
